@@ -78,6 +78,12 @@
   .captionbox textarea{width:100%; min-height:168px; resize:vertical; padding:12px; border-radius:10px; border:1px solid var(--line);
     background:var(--panel2); color:var(--text); font:400 14px/1.55 Inter,sans-serif;}
   .captionbox textarea:focus{outline:2px solid var(--gold); outline-offset:1px; border-color:transparent;}
+  .captag{display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:10px;}
+  .captag label{font-size:12px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:var(--muted);}
+  .captag input{flex:1 1 170px; min-height:44px; padding:9px 12px; border-radius:10px; border:1px solid var(--line);
+    background:var(--panel2); color:var(--text); font:700 15px Inter,sans-serif; text-transform:uppercase;}
+  .captag input:focus{outline:2px solid var(--gold); outline-offset:1px; border-color:transparent;}
+  .download:disabled{opacity:.65; cursor:wait;}
   .caprow{display:grid; grid-template-columns:1fr auto; gap:10px; margin-top:10px;}
   .copybtn{min-height:50px; border:0; border-radius:12px; cursor:pointer; padding:0 18px;
     background:linear-gradient(180deg,#ffe27a,#f5c542 45%,#c98a12); color:#2a1a00; font:700 15px Inter,sans-serif;
@@ -259,12 +265,16 @@
       <p class="hint" id="sizeHint">1920 × 1280 premium quality. Type korlei poster live update hobe.</p>
       <div class="captionbox">
         <h2>📝 FACEBOOK CAPTION</h2>
+        <div class="captag">
+          <label for="captionTag">Tomar Clan Tag</label>
+          <input id="captionTag" type="text" placeholder="#XXXXXXX" autocomplete="off" aria-label="Tomar clan tag, caption e ashbe">
+        </div>
         <textarea id="caption" aria-label="Facebook caption"></textarea>
         <div class="caprow">
           <button class="copybtn" id="copyCaption" type="button">📋 Copy Caption</button>
           <button class="shufflebtn" id="shuffleCaption" type="button">↻ Onno Style</button>
         </div>
-        <p class="hint">Poster er data thekei caption auto banano. Chaile edit kore copy koro.</p>
+        <p class="hint">Poster er data thekei caption auto banano. Clan tag ekbar bosale save hoye thakbe, caption e auto ashbe. Caption haate edit korle setai thakbe — abar auto chaile "Onno Style" chap daw.</p>
       </div>
     </div>
   </div>
@@ -285,6 +295,7 @@ var W = SIZES[sizeKey].w, H = SIZES[sizeKey].h;
 var canvas = document.getElementById('poster');
 var ctx = canvas.getContext('2d');
 var captionVariant = 0;
+var captionEdited = false;
 
 var TYPES = {
   cwl: {
@@ -779,6 +790,9 @@ function headlineWeight(text){
 function headlineScale(text){
   return (banglaHeadline || isBangla(text)) ? 0.82 : FONT_DEFS[customFontKey].scale;
 }
+function headlineSpacing(text){
+  return (banglaHeadline || isBangla(text)) ? 0 : FONT_DEFS[customFontKey].spacing;
+}
 function syncBanglaHeadline(id){
   var bn = BANGLA_HEADLINES[id];
   if (!bn || !data[id] || data[id].headline === undefined) return;
@@ -826,8 +840,9 @@ function fmtRange(a,b){
 function makeCaption(){
   var d = data[current];
   var v = captionVariant % 3;
-  var tag = preset.tag || data.recruit.tag || '#2U9G0J0V';
-  var close = ['One Clan, One Family ❤️⚔️','Amra ek clan na, amra ek family ❤️🔥','Rockstar mane ek family, ek lorai ⚔️❤️'][v];
+  var tag = String(preset.tag || '').trim().toUpperCase();
+  if (tag && tag.charAt(0) !== '#') tag = '#' + tag;
+  var close = ['One Clan, One Family ❤️⚔️','Amra ek clan na, amra ek family ❤️🔥','Ek clan, ek family, ek lorai ⚔️❤️'][v];
   var lines = [];
   if (current === 'cwl'){
     lines = [
@@ -983,9 +998,13 @@ function makeCaption(){
       close
     ];
   }
-  return lines.join('\n');
+  var out = lines.filter(function(l){
+    return tag || l.indexOf('Clan Tag:') === -1;
+  }).join('\n');
+  return out.replace(/\n{3,}/g, '\n\n');
 }
-function updateCaption(){
+function updateCaption(force){
+  if (captionEdited && !force) return;
   document.getElementById('caption').value = makeCaption();
 }
 
@@ -995,13 +1014,19 @@ function rr(x,y,w,h,r){
   ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r);
   ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath();
 }
-function fitFont(text, family, size, maxW, weight){
-  var s = size;
-  while (s > 16){
-    ctx.font = (weight||'') + ' ' + s + 'px ' + family;
-    if (ctx.measureText(text).width <= maxW) break;
-    s -= 4;
+function fitFont(text, family, size, maxW, weight, spacing){
+  text = String(text || '');
+  maxW = Math.max(24, maxW || 24);
+  spacing = spacing || 0;
+  function widthAt(sz){
+    ctx.font = (weight||'') + ' ' + sz + 'px ' + family;
+    return ctx.measureText(text).width + text.length * spacing;
   }
+  var s = size;
+  while (s > 12 && widthAt(s) > maxW) s -= 4;
+  var w = widthAt(s);
+  if (w > maxW) s = Math.max(7, Math.floor(s * maxW / w));
+  ctx.font = (weight||'') + ' ' + s + 'px ' + family;
   return s;
 }
 function goldGrad(y0,y1){
@@ -1046,9 +1071,10 @@ function drawIcon(kind,cx,cy,s,color){
   }
   else if (kind==='tag'){
     ctx.save(); ctx.translate(cx,cy); ctx.rotate(-0.6);
-    rr(-s*0.52,-s*0.3,s*1.04,s*0.6,s*0.14); ctx.fill();
-    ctx.globalCompositeOperation='destination-out';
-    ctx.beginPath(); ctx.arc(-s*0.34,0,s*0.11,0,Math.PI*2); ctx.fill();
+    rr(-s*0.52,-s*0.3,s*1.04,s*0.6,s*0.14);
+    ctx.moveTo(-s*0.34+s*0.11,0);
+    ctx.arc(-s*0.34,0,s*0.11,0,Math.PI*2);
+    ctx.fill('evenodd');
     ctx.restore();
   }
   else if (kind==='crown'){
@@ -1129,12 +1155,13 @@ function draw(forExport){
   var p = t.render(data[current]);
   var story = sizeKey === 'story', square = sizeKey === 'square';
   ctx.clearRect(0,0,W,H);
-  var img = (customBgImg && customBgImg.complete && customBgImg.naturalWidth) ? customBgImg : images[t.bg];
+  var img = (customBgImg && (customBgImg.naturalWidth || customBgImg.width)) ? customBgImg : images[t.bg];
   var usingCustomBg = img === customBgImg;
   ctx.fillStyle = '#0a0812'; ctx.fillRect(0,0,W,H);
-  if (img && img.complete && img.naturalWidth){
-    var scale = Math.max(W/img.naturalWidth, H/img.naturalHeight);
-    var dw = img.naturalWidth*scale, dh = img.naturalHeight*scale;
+  if (img && (img.naturalWidth || img.width)){
+    var iw = img.naturalWidth || img.width, ih = img.naturalHeight || img.height;
+    var scale = Math.max(W/iw, H/ih);
+    var dw = iw*scale, dh = ih*scale;
     var focal = usingCustomBg ? 0.5 : (t.focal || 0.5);
     var dx = Math.min(0, Math.max(W-dw, W/2 - dw*focal));
     ctx.drawImage(img, dx, (H-dh)/2, dw, dh);
@@ -1163,7 +1190,7 @@ function draw(forExport){
   var top = (p.top||'').toUpperCase();
   if (top){
     try{ ctx.letterSpacing = isBangla(top) ? '0px' : '10px'; }catch(e){}
-    var ts = fitFont(top,'Cinzel, "Hind Siliguri", serif', story?36:44, W*(story?0.7:0.58),'700');
+    var ts = fitFont(top,'Cinzel, "Hind Siliguri", serif', story?36:44, W*(story?0.7:0.58),'700', isBangla(top) ? 0 : 10);
     ctx.font = '700 ' + ts + 'px Cinzel, "Hind Siliguri", serif';
     var tw = ctx.measureText(top).width + top.length*10;
     ctx.shadowColor='rgba(0,0,0,0.9)'; ctx.shadowBlur=14; ctx.shadowOffsetY=3;
@@ -1192,7 +1219,7 @@ function draw(forExport){
     ctx.fillStyle = glow; ctx.fillRect(0,0,W,H);
 
     var numBase = story ? 440 : (square ? 470 : 530);
-    var ns = fitFont(p.number,'"Bebas Neue", sans-serif',numBase,W*0.72);
+    var ns = fitFont(p.number,'"Bebas Neue", sans-serif',numBase,W*0.72,'',4);
     var numY = H*(story?0.5:(square?0.5:0.46));
     hitBoxes.stats = {x:W*0.22, y:numY-ns*0.52, w:W*0.56, h:ns*1.04};
     ctx.save(); translateOff('stats');
@@ -1200,13 +1227,13 @@ function draw(forExport){
     ctx.restore();
 
     var hs0 = fitFont(p.headline.toUpperCase(),headlineFamily(p.headline),
-      (story?132:158)*headlineScale(p.headline),W*0.88,headlineWeight(p.headline));
+      (story?132:158)*headlineScale(p.headline),W*0.88,headlineWeight(p.headline),headlineSpacing(p.headline));
     var hy0 = numY + ns*0.42 + hs0*0.5 + 34;
     hitBoxes.headline = {x:W*0.06, y:hy0-hs0*0.55, w:W*0.88, h:hs0+150};
     ctx.save(); translateOff('headline');
     drawGoldText(p.headline.toUpperCase(), hy0, hs0, true);
     if (p.sub){
-      var ss0 = fitFont(p.sub,'Anton, "Hind Siliguri", sans-serif',story?40:46,W*0.86);
+      var ss0 = fitFont(p.sub,'Anton, "Hind Siliguri", sans-serif',story?40:46,W*0.86,'',isBangla(p.sub) ? 0 : 3);
       ctx.font = ss0 + 'px Anton, "Hind Siliguri", sans-serif';
       try{ ctx.letterSpacing = isBangla(p.sub) ? '0px' : '3px'; }catch(e){}
       ctx.shadowColor='rgba(0,0,0,0.95)'; ctx.shadowBlur=16; ctx.shadowOffsetY=5;
@@ -1238,7 +1265,7 @@ function draw(forExport){
       ctx.fillText(label, cx, cy-ph/2+92);
       try{ ctx.letterSpacing = '0px'; }catch(e){}
       var nm = String(name||'').toUpperCase();
-      var nfs = fitFont(nm,'Anton, "Hind Siliguri", sans-serif',story?72:68,pw-56);
+      var nfs = fitFont(nm,'Anton, "Hind Siliguri", sans-serif',story?72:68,pw-56,'',isBangla(nm) ? 0 : 2);
       ctx.font = nfs + 'px Anton, "Hind Siliguri", sans-serif';
       try{ ctx.letterSpacing = isBangla(nm) ? '0px' : '2px'; }catch(e){}
       ctx.shadowColor='rgba(0,0,0,0.95)'; ctx.shadowBlur=16; ctx.shadowOffsetY=5;
@@ -1250,7 +1277,7 @@ function draw(forExport){
     function vsDate(cy){
       if (!p.sub) return;
       ctx.save(); translateOff('stats');
-      var dfs = fitFont(p.sub,'Anton, "Hind Siliguri", sans-serif',48,W*0.7);
+      var dfs = fitFont(p.sub,'Anton, "Hind Siliguri", sans-serif',48,W*0.7,'',3);
       ctx.font = dfs + 'px Anton, "Hind Siliguri", sans-serif';
       try{ ctx.letterSpacing = '3px'; }catch(e){}
       var dw2 = ctx.measureText(p.sub).width + p.sub.length*3 + 170;
@@ -1263,28 +1290,30 @@ function draw(forExport){
       ctx.fillStyle = iconColor();
       starPath((W-dw2)/2+46, cy, 16); ctx.fill();
       starPath((W+dw2)/2-46, cy, 16); ctx.fill();
-      hitBoxes.stats = {x:(W-dw2)/2 - textOffsets.headline.x*W, y:cy-44 - textOffsets.headline.y*H, w:dw2, h:88};
+      hitBoxes.stats = {x:(W-dw2)/2, y:cy-44, w:dw2, h:88};
       ctx.restore();
     }
     hitBoxes.headline = story ? {x:W*0.08, y:H*0.2, w:W*0.84, h:H*0.56}
                               : {x:W*0.05, y:H*0.3, w:W*0.9, h:H*0.34};
+    var vsDateY;
     ctx.save(); translateOff('headline');
     if (story){
       vsPanel(W/2, H*0.315, W*0.84, 210, 'OUR CLAN', p.our, '#7db4ff', 'rgba(4,14,40,0.85)', 'crown');
-      var vsS = fitFont('VS','"Bebas Neue", sans-serif',340,W*0.6);
+      var vsS = fitFont('VS','"Bebas Neue", sans-serif',340,W*0.6,'',4);
       drawGoldText('VS', H*0.5, vsS);
       vsPanel(W/2, H*0.655, W*0.84, 210, 'ENEMY CLAN', p.enemy, '#ff7a5c', 'rgba(40,6,2,0.85)', 'shield');
-      vsDate(H*0.815);
+      vsDateY = H*0.815;
     } else {
       var vsY = H*(square ? 0.45 : 0.46);
       var pw2 = W*0.345, ph2 = square ? 210 : 200;
       vsPanel(W*0.055+pw2/2, vsY+30, pw2, ph2, 'OUR CLAN', p.our, '#7db4ff', 'rgba(4,14,40,0.85)', 'crown');
       vsPanel(W*0.945-pw2/2, vsY+30, pw2, ph2, 'ENEMY CLAN', p.enemy, '#ff7a5c', 'rgba(40,6,2,0.85)', 'shield');
-      var vsS2 = fitFont('VS','"Bebas Neue", sans-serif',square?320:360,W*0.34);
+      var vsS2 = fitFont('VS','"Bebas Neue", sans-serif',square?320:360,W*0.34,'',4);
       drawGoldText('VS', vsY, vsS2);
-      vsDate(Math.min(ry-110, vsY + (square?300:290)));
+      vsDateY = Math.min(ry-110, vsY + (square?300:290));
     }
     ctx.restore();
+    vsDate(vsDateY);
   } else if (p.kind === 'score'){
     var glowS = ctx.createRadialGradient(W/2,H*0.44,60,W/2,H*0.44,W*0.55);
     glowS.addColorStop(0,rgbaHex(frameColor(),0.30));
@@ -1293,13 +1322,13 @@ function draw(forExport){
 
     var headS = (p.headline||'').toUpperCase();
     var hsS = fitFont(headS,headlineFamily(p.headline),
-      (story?150:(square?190:220))*headlineScale(p.headline),W*0.88,headlineWeight(p.headline));
+      (story?150:(square?190:220))*headlineScale(p.headline),W*0.88,headlineWeight(p.headline),headlineSpacing(p.headline));
     var hyS = story ? H*0.235 : H*0.30;
     ctx.save(); translateOff('headline');
     drawGoldText(headS, hyS, hsS, true);
 
     var scoreBase = story ? 300 : (square ? 300 : 330);
-    var scS = fitFont(p.score,'"Bebas Neue", sans-serif',scoreBase,W*0.8);
+    var scS = fitFont(p.score,'"Bebas Neue", sans-serif',scoreBase,W*0.8,'',4);
     var scY = hyS + hsS*0.5 + scS*0.5 + (story?70:44);
     drawGoldText(p.score, scY, scS);
     ctx.restore();
@@ -1309,7 +1338,7 @@ function draw(forExport){
       panelBox(cx-pw/2, cy-52, pw, 104, tint, false, accent);
       drawIcon(icon, cx-pw/2+52, cy, 52, accent);
       var nm = String(name||'').toUpperCase();
-      var nfs = fitFont(nm,'Anton, "Hind Siliguri", sans-serif',46,pw-150);
+      var nfs = fitFont(nm,'Anton, "Hind Siliguri", sans-serif',46,pw-150,'',isBangla(nm) ? 0 : 2);
       ctx.font = nfs + 'px Anton, "Hind Siliguri", sans-serif';
       try{ ctx.letterSpacing = isBangla(nm) ? '0px' : '2px'; }catch(e){}
       ctx.shadowColor='rgba(0,0,0,0.95)'; ctx.shadowBlur=12; ctx.shadowOffsetY=4;
@@ -1337,7 +1366,7 @@ function draw(forExport){
     }
     if (p.sub){
       var pillY = Math.min(ry-84, nameY + 128);
-      var dfsS = fitFont(p.sub,'Anton, "Hind Siliguri", sans-serif',46,W*0.7);
+      var dfsS = fitFont(p.sub,'Anton, "Hind Siliguri", sans-serif',46,W*0.7,'',3);
       ctx.font = dfsS + 'px Anton, "Hind Siliguri", sans-serif';
       try{ ctx.letterSpacing = '3px'; }catch(e){}
       var dwS = ctx.measureText(p.sub).width + p.sub.length*3 + 170;
@@ -1361,12 +1390,12 @@ function draw(forExport){
     var headC = (p.headline||'').toUpperCase();
     var hsC = fitFont(headC,headlineFamily(p.headline),
       (p.number ? (story?128:150) : (story?170:(square?200:230)))*headlineScale(p.headline),
-      W*0.88,headlineWeight(p.headline));
+      W*0.88,headlineWeight(p.headline),headlineSpacing(p.headline));
     var numC = p.number || '';
-    var nsC = numC ? fitFont(numC,'"Bebas Neue", sans-serif',story?360:(square?380:430),W*0.8) : 0;
+    var nsC = numC ? fitFont(numC,'"Bebas Neue", sans-serif',story?360:(square?380:430),W*0.8,'',4) : 0;
     var subC = p.sub || '', sub2C = p.sub2 || '';
-    var ssC = subC ? fitFont(subC,'Anton, "Hind Siliguri", sans-serif',story?56:66,W*0.86) : 0;
-    var s2C = sub2C ? fitFont(sub2C,'Anton, "Hind Siliguri", sans-serif',44,W*0.82) : 0;
+    var ssC = subC ? fitFont(subC,'Anton, "Hind Siliguri", sans-serif',story?56:66,W*0.86,'',isBangla(subC) ? 0 : 3) : 0;
+    var s2C = sub2C ? fitFont(sub2C,'Anton, "Hind Siliguri", sans-serif',44,W*0.82,'',isBangla(sub2C) ? 0 : 3) : 0;
 
     var stackH = hsC + (numC ? nsC + 34 : 0) + (p.numberLabel ? 52 : 0)
       + (subC ? ssC + 44 : 0) + (sub2C ? s2C + 36 : 0);
@@ -1458,7 +1487,7 @@ function draw(forExport){
     var headBase = listKind ? (story?140:168) : (story?156:(square?186:215));
     var head = (p.headline||'').toUpperCase();
     var hs = fitFont(head,headlineFamily(p.headline),headBase*headlineScale(p.headline),
-      W*0.88,headlineWeight(p.headline));
+      W*0.88,headlineWeight(p.headline),headlineSpacing(p.headline));
     var subSpace = (p.sub ? (p.kind==='congrats' ? 118 : 84) : 0) + (p.sub2 ? 64 : 0);
     var hy = blockY - subSpace - hs*0.5 - 30;
     hy = Math.max(hy, topY + hs*0.5 + 64);
@@ -1470,7 +1499,7 @@ function draw(forExport){
     var sy = hy + hs*0.5 + 54;
     if (p.sub){
       var ss = fitFont(p.sub,'Anton, "Hind Siliguri", sans-serif',
-        p.kind==='congrats' ? (story?72:84) : (story?52:64),W*0.86);
+        p.kind==='congrats' ? (story?72:84) : (story?52:64),W*0.86,'',isBangla(p.sub) ? 0 : 3);
       ctx.font = ss + 'px Anton, "Hind Siliguri", sans-serif';
       try{ ctx.letterSpacing = isBangla(p.sub) ? '0px' : '3px'; }catch(e){}
       ctx.shadowColor='rgba(0,0,0,0.95)'; ctx.shadowBlur=16; ctx.shadowOffsetY=5;
@@ -1480,7 +1509,7 @@ function draw(forExport){
       try{ ctx.letterSpacing = '0px'; }catch(e){}
     }
     if (p.sub2){
-      var s2 = fitFont(p.sub2,'Anton, "Hind Siliguri", sans-serif',42,W*0.8);
+      var s2 = fitFont(p.sub2,'Anton, "Hind Siliguri", sans-serif',42,W*0.8,'',isBangla(p.sub2) ? 0 : 3);
       ctx.font = s2 + 'px Anton, "Hind Siliguri", sans-serif';
       try{ ctx.letterSpacing = isBangla(p.sub2) ? '0px' : '3px'; }catch(e){}
       ctx.shadowColor='rgba(0,0,0,0.95)'; ctx.shadowBlur=14; ctx.shadowOffsetY=4;
@@ -1539,7 +1568,7 @@ function draw(forExport){
         ctx.strokeStyle=rgbaHex(headlineStroke(),0.9); ctx.lineWidth=2.5; ctx.stroke();
         drawIcon(idx===0?'crown':'trophy', bcx, bcy, 42, '#4a2c00');
         var nm = name.toUpperCase();
-        var nfs = fitFont(nm,'Anton, "Hind Siliguri", sans-serif',story?42:46,ww-150);
+        var nfs = fitFont(nm,'Anton, "Hind Siliguri", sans-serif',story?42:46,ww-150,'',2);
         ctx.font = nfs + 'px Anton, "Hind Siliguri", sans-serif';
         try{ ctx.letterSpacing = '2px'; }catch(e){}
         ctx.shadowColor='rgba(0,0,0,0.9)'; ctx.shadowBlur=12; ctx.shadowOffsetY=4;
@@ -1567,7 +1596,8 @@ function draw(forExport){
         ctx.fillText(String(idx+1), bcx, bcy+3);
 
         var starTxt = String(row.stars||'0');
-        ctx.font = '72px "Bebas Neue", sans-serif';
+        var starSize = fitFont(starTxt,'"Bebas Neue", sans-serif',72,250);
+        ctx.font = starSize + 'px "Bebas Neue", sans-serif';
         var stw = ctx.measureText(starTxt).width;
         var starX = blockX + blockW - 44 - stw - 30;
         drawIcon('star', starX, bcy, 52, iconColor());
@@ -1579,7 +1609,7 @@ function draw(forExport){
 
         var nm = String(row.name||'').toUpperCase();
         var nameMax = starX - 40 - (blockX+118);
-        var nfs = fitFont(nm,'Anton, "Hind Siliguri", sans-serif',story?48:46,nameMax);
+        var nfs = fitFont(nm,'Anton, "Hind Siliguri", sans-serif',story?48:46,nameMax,'',2);
         ctx.font = nfs + 'px Anton, "Hind Siliguri", sans-serif';
         try{ ctx.letterSpacing = '2px'; }catch(e){}
         ctx.shadowColor='rgba(0,0,0,0.9)'; ctx.shadowBlur=12; ctx.shadowOffsetY=4;
@@ -1605,25 +1635,25 @@ function draw(forExport){
         var res = String(row.result||'').toUpperCase();
         ctx.textAlign = 'left';
         if (story){
-          var nfsS = fitFont(nm,'Anton, "Hind Siliguri", sans-serif',50,blockW-170);
+          var nfsS = fitFont(nm,'Anton, "Hind Siliguri", sans-serif',50,blockW-170,'',isBangla(nm) ? 0 : 2);
           ctx.font = nfsS + 'px Anton, "Hind Siliguri", sans-serif';
           try{ ctx.letterSpacing = isBangla(nm) ? '0px' : '2px'; }catch(e){}
           ctx.shadowColor='rgba(0,0,0,0.9)'; ctx.shadowBlur=12; ctx.shadowOffsetY=4;
           ctx.fillStyle = effSub();
           ctx.fillText(nm, blockX+118, bcy-34);
-          var rfsS = fitFont(res,'Anton, "Hind Siliguri", sans-serif',40,blockW-170);
+          var rfsS = fitFont(res,'Anton, "Hind Siliguri", sans-serif',40,blockW-170,'',isBangla(res) ? 0 : 2);
           ctx.font = rfsS + 'px Anton, "Hind Siliguri", sans-serif';
           try{ ctx.letterSpacing = isBangla(res) ? '0px' : '2px'; }catch(e){}
           ctx.fillStyle = effAccent(t);
           ctx.fillText(res, blockX+118, bcy+34);
         } else {
-          var nfs = fitFont(nm,'Anton, "Hind Siliguri", sans-serif',46,blockW*0.40);
+          var nfs = fitFont(nm,'Anton, "Hind Siliguri", sans-serif',46,blockW*0.40,'',isBangla(nm) ? 0 : 2);
           ctx.font = nfs + 'px Anton, "Hind Siliguri", sans-serif';
           try{ ctx.letterSpacing = isBangla(nm) ? '0px' : '2px'; }catch(e){}
           ctx.shadowColor='rgba(0,0,0,0.9)'; ctx.shadowBlur=12; ctx.shadowOffsetY=4;
           ctx.fillStyle = effSub();
           ctx.fillText(nm, blockX+118, bcy+2);
-          var rfs = fitFont(res,'Anton, "Hind Siliguri", sans-serif',40,blockW*0.46);
+          var rfs = fitFont(res,'Anton, "Hind Siliguri", sans-serif',40,blockW*0.46,'',isBangla(res) ? 0 : 2);
           ctx.font = rfs + 'px Anton, "Hind Siliguri", sans-serif';
           try{ ctx.letterSpacing = isBangla(res) ? '0px' : '2px'; }catch(e){}
           ctx.textAlign = 'right';
@@ -1637,7 +1667,7 @@ function draw(forExport){
       if (p.total){
         var tot = String(p.total).toUpperCase();
         var ty = blockY + rows*cellH + (rows-1)*cellGap + 52;
-        var tfs = fitFont(tot,'Anton, "Hind Siliguri", sans-serif',story?44:48,blockW-220);
+        var tfs = fitFont(tot,'Anton, "Hind Siliguri", sans-serif',story?44:48,blockW-220,'',isBangla(tot) ? 0 : 3);
         ctx.font = tfs + 'px Anton, "Hind Siliguri", sans-serif';
         try{ ctx.letterSpacing = isBangla(tot) ? '0px' : '3px'; }catch(e){}
         ctx.shadowColor='rgba(0,0,0,0.95)'; ctx.shadowBlur=16; ctx.shadowOffsetY=5;
@@ -1701,7 +1731,7 @@ function draw(forExport){
   var rib = (p.ribbon||'').toUpperCase();
   ctx.save(); translateOff('ribbon');
   if (rib){
-    var rs = fitFont(rib,'Anton, "Hind Siliguri", sans-serif',story?44:50,Math.min(1060,W*0.68));
+    var rs = fitFont(rib,'Anton, "Hind Siliguri", sans-serif',story?44:50,Math.min(1060,W*0.72-190),'',isBangla(rib) ? 0 : 2);
     ctx.font = rs + 'px Anton, "Hind Siliguri", sans-serif';
     try{ ctx.letterSpacing = isBangla(rib) ? '0px' : '2px'; }catch(e){}
     var rw = Math.min(W*0.72, ctx.measureText(rib).width + 190);
@@ -1770,6 +1800,7 @@ TEMPLATE_GROUPS.forEach(function(group){
 });
 templateSelect.value = current;
 templateSelect.addEventListener('change', function(){ select(templateSelect.value); });
+document.getElementById('form').addEventListener('submit', function(e){ e.preventDefault(); });
 if (preset.clan || preset.tag){
   document.getElementById('presetNote').textContent =
     '✓ Saved preset load hoise — clan name/tag auto boshe gese.';
@@ -1804,7 +1835,11 @@ function setSize(key){
   sizeKey = key;
   W = SIZES[key].w; H = SIZES[key].h;
   canvas.width = W; canvas.height = H;
-  document.getElementById('stage').className = 'stage' + (key==='landscape' ? '' : ' ' + key);
+  var stage = document.getElementById('stage');
+  stage.classList.toggle('square', key === 'square');
+  stage.classList.toggle('story', key === 'story');
+  if (moveMode) stage.classList.add('move');
+  dragState = null;
   Array.prototype.forEach.call(sizebar.querySelectorAll('.sizebtn'), function(b){
     b.classList.toggle('active', b.dataset.key === key);
   });
@@ -1854,6 +1889,8 @@ function fieldEl(f){
     }
     if (current === 'recruit' && f.k === 'tag'){
       preset.tag = inp.value;
+      var ct = document.getElementById('captionTag');
+      if (ct) ct.value = inp.value;
       savePreset();
     }
     draw();
@@ -1872,14 +1909,54 @@ function select(id){
   syncBanglaHeadline(id);
   buildForm();
   draw();
-  updateCaption();
+  captionEdited = false;
+  updateCaption(true);
 }
 
+var downloading = false;
+function waitForExportAssets(){
+  var jobs = [];
+  if (document.fonts && document.fonts.load){
+    var f = FONT_DEFS[customFontKey];
+    var specs = [
+      ['100px "Bebas Neue"', 'ABCabc0123'],
+      ['100px Anton', 'ABCabc0123'],
+      ['700 100px Cinzel', 'ABCabc0123'],
+      ['700 100px "Hind Siliguri"', 'আমরা চ্যাম্পিয়ন'],
+      [(f.weight||'400') + ' 100px ' + f.family.split(',')[0], 'ABCabc0123']
+    ];
+    specs.forEach(function(sp){
+      jobs.push(document.fonts.load(sp[0], sp[1]).catch(function(){ return null; }));
+    });
+  }
+  var bgImg = customBgImg ? null : images[TYPES[current].bg];
+  if (bgImg && !bgImg.complete){
+    jobs.push(new Promise(function(resolve){
+      bgImg.addEventListener('load', resolve);
+      bgImg.addEventListener('error', resolve);
+    }));
+  }
+  var timeout = new Promise(function(resolve){ setTimeout(resolve, 4000); });
+  return Promise.race([Promise.all(jobs), timeout]);
+}
 document.getElementById('download').onclick = function(){
-  loadCustomFont().then(function(){
+  if (downloading) return;
+  downloading = true;
+  var btn = document.getElementById('download');
+  btn.disabled = true;
+  btn.textContent = '⏳ Poster banano hocche...';
+  waitForExportAssets().then(function(){
     draw(true);
     canvas.toBlob(function(blob){
       draw();
+      downloading = false;
+      btn.disabled = false;
+      btn.textContent = '⬇ Download PNG';
+      if (!blob){
+        document.getElementById('sizeHint').textContent =
+          '⚠️ Download holo na — abar try koro.';
+        return;
+      }
       var a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
       a.download = 'poster-' + current + '-' + sizeKey + '.png';
@@ -1907,8 +1984,23 @@ copyBtn.onclick = function(){
 };
 document.getElementById('shuffleCaption').onclick = function(){
   captionVariant = (captionVariant + 1) % 3;
-  updateCaption();
+  captionEdited = false;
+  updateCaption(true);
 };
+document.getElementById('caption').addEventListener('input', function(){
+  captionEdited = true;
+});
+var captionTagEl = document.getElementById('captionTag');
+captionTagEl.value = preset.tag || '';
+captionTagEl.addEventListener('input', function(){
+  preset.tag = captionTagEl.value.trim();
+  data.recruit.tag = captionTagEl.value;
+  var tagInp = document.getElementById('in-tag');
+  if (tagInp && current === 'recruit') tagInp.value = captionTagEl.value;
+  savePreset();
+  draw();
+  updateCaption();
+});
 
 /* ---------- customize UI wiring ---------- */
 var stageEl = document.getElementById('stage');
@@ -2008,15 +2100,33 @@ function setCustomBg(file){
     bgStatusEl.textContent = '⚠️ Eta image file na — ekta pic (JPG/PNG) choose koro.';
     return;
   }
+  if (file.size && file.size > 30 * 1024 * 1024){
+    bgStatusEl.textContent = '⚠️ Pic ta onek boro (30MB+) — ektu choto size er pic daw.';
+    return;
+  }
+  bgStatusEl.textContent = '⏳ Pic load hocche...';
   var url = URL.createObjectURL(file);
   var img = new Image();
   img.onload = function(){
+    var iw = img.naturalWidth, ih = img.naturalHeight, maxDim = 1920;
+    var bgImg = img, scaled = false;
+    if (Math.max(iw, ih) > maxDim){
+      var sc = maxDim / Math.max(iw, ih);
+      var c = document.createElement('canvas');
+      c.width = Math.max(1, Math.round(iw * sc));
+      c.height = Math.max(1, Math.round(ih * sc));
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      bgImg = c;
+      scaled = true;
+    }
     if (customBgUrl) URL.revokeObjectURL(customBgUrl);
-    customBgImg = img;
-    customBgUrl = url;
+    customBgImg = bgImg;
+    if (scaled){ URL.revokeObjectURL(url); customBgUrl = null; }
+    else customBgUrl = url;
     removeBgBtn.hidden = false;
     bgStatusEl.textContent = '✅ Nijer background boshe gese: ' + (file.name || 'uploaded pic') +
-      ' — lekha gula ekhon ei pic er upore. Sob size ei kaj korbe.';
+      ' — lekha gula ekhon ei pic er upore. Sob size ei kaj korbe.' +
+      (scaled ? ' Boro pic ta halka kore newa hoise, phone lag korbe na.' : '');
     draw();
   };
   img.onerror = function(){
@@ -2060,6 +2170,14 @@ function wireDrop(el, showHint){
 }
 wireDrop(stageEl, true);
 wireDrop(bgDropEl, false);
+function clearDropHints(){
+  stageEl.classList.remove('dragover');
+  bgDropEl.classList.remove('dragover');
+  dropHintEl.hidden = true;
+}
+window.addEventListener('dragover', function(e){ e.preventDefault(); });
+window.addEventListener('drop', function(e){ e.preventDefault(); clearDropHints(); });
+window.addEventListener('dragleave', function(e){ if (!e.relatedTarget) clearDropHints(); });
 
 /* move text mode + drag on preview */
 var moveToggleBtn = document.getElementById('moveToggle');
