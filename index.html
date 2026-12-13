@@ -6,7 +6,7 @@
 <title>CoC Poster Maker — Free Clan Poster Banaw</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Anton&family=Bebas+Neue&family=Cinzel:wght@600;700;800&family=Hind+Siliguri:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Bebas+Neue&family=Bangers&family=Cinzel:wght@600;700;800&family=Hind+Siliguri:wght@600;700&family=Inter:wght@400;500;600;700&family=Orbitron:wght@700;800&family=Pacifico&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet">
 <style>
   :root{
     color-scheme: dark;
@@ -106,6 +106,59 @@
     .steps{grid-template-columns:1fr;}
     .field input,.field textarea{font-size:16px;}
   }
+
+  .stage{position:relative;}
+  .stage.dragover{outline:3px dashed var(--gold); outline-offset:-8px;}
+  .stage.move canvas{touch-action:none; cursor:grab;}
+  .stage.move canvas:active{cursor:grabbing;}
+  #dropHint{position:absolute; inset:0; display:flex; align-items:center; justify-content:center; text-align:center;
+    background:rgba(0,0,0,.62); color:var(--gold); font:700 clamp(18px,3vw,28px) Inter,sans-serif; pointer-events:none; padding:20px;}
+  #dropHint[hidden]{display:none;}
+  #moveHint{margin-top:10px; border:1px solid #4a3a10; background:rgba(245,197,66,.1); color:#ffe9a8;
+    border-radius:12px; padding:11px 14px; font-size:13px; line-height:1.5; text-align:center;}
+  .customize{margin-top:12px; background:var(--panel); border:1px solid var(--line); border-radius:16px; overflow:hidden;}
+  #customizeToggle{width:100%; min-height:64px; border:0; cursor:pointer; background:linear-gradient(180deg,#221c33,#171423);
+    color:var(--text); padding:12px 16px; display:flex; align-items:center; gap:12px; text-align:left; font:700 17px Inter,sans-serif;}
+  #customizeToggle small{display:block; color:var(--muted); font:400 12px Inter,sans-serif; margin-top:3px; line-height:1.4;}
+  #customizeToggle .grow{flex:1; min-width:0;}
+  #customizeChevron{color:var(--gold); font-size:22px; flex:0 0 auto;}
+  #customizeBody{padding:6px 16px 18px; border-top:1px solid var(--line);}
+  #customizeBody[hidden]{display:none;}
+  .custsec{margin-top:18px;}
+  .custsec h3{font-family:Cinzel,serif; font-size:13px; letter-spacing:.1em; color:var(--gold); margin-bottom:9px;}
+  .custsec .note{color:var(--muted); font-size:12px; line-height:1.55; margin-top:8px;}
+  .bgdrop{border:2px dashed var(--line); border-radius:14px; padding:14px; text-align:center; background:var(--panel2);}
+  .bgdrop.dragover{border-color:var(--gold);}
+  .uploadbtn{display:inline-flex; align-items:center; justify-content:center; min-height:50px; padding:0 20px; border-radius:12px; cursor:pointer;
+    background:linear-gradient(180deg,#ffe27a,#f5c542 45%,#c98a12); color:#2a1a00; font:700 15px Inter,sans-serif;}
+  .ghostbtn{min-height:50px; padding:0 16px; border:2px solid var(--line); border-radius:12px; cursor:pointer;
+    background:var(--panel2); color:var(--text); font:600 14px Inter,sans-serif;}
+  .ghostbtn:active,.uploadbtn:active{transform:translateY(1px);}
+  #removeBg{margin-left:8px;}
+  #bgStatus{color:var(--muted); font-size:13px; margin-top:10px; line-height:1.5; word-break:break-word;}
+  .themechips{display:grid; grid-template-columns:repeat(2,1fr); gap:9px;}
+  @media(min-width:640px){ .themechips{grid-template-columns:repeat(3,1fr);} }
+  .themechip{min-height:58px; border:2px solid var(--line); border-radius:13px; cursor:pointer; background:var(--panel2);
+    color:var(--text); padding:9px 11px; display:flex; align-items:center; gap:10px; text-align:left; font:700 13px Inter,sans-serif; line-height:1.3;}
+  .themechip .dot{flex:0 0 auto; width:34px; height:34px; border-radius:50%; border:2px solid rgba(255,255,255,.35);}
+  .themechip.active{border-color:var(--gold); color:var(--gold); box-shadow:0 0 0 1px var(--gold);}
+  #fontSelect{width:100%; min-height:54px; padding:10px 12px; border-radius:12px; border:2px solid var(--line);
+    background:var(--panel2); color:var(--text); font-size:19px; cursor:pointer;}
+  #fontSelect:focus{outline:2px solid var(--gold); outline-offset:1px;}
+  .colorgrid{display:grid; grid-template-columns:1fr; gap:14px;}
+  @media(min-width:640px){ .colorgrid{grid-template-columns:1fr 1fr;} }
+  .colorrow label{display:block; font-size:12px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); margin-bottom:7px;}
+  .colorpick{display:flex; align-items:center; gap:10px;}
+  .colorpick input[type=color]{width:58px; height:50px; flex:0 0 auto; border:2px solid var(--line); border-radius:12px; background:var(--panel2); padding:4px; cursor:pointer;}
+  .swatches{display:flex; flex-wrap:wrap; gap:7px;}
+  .swatch{width:36px; height:36px; border-radius:50%; border:2px solid rgba(255,255,255,.4); cursor:pointer; padding:0;}
+  .swatch:active{transform:scale(.92);}
+  .movebtns{display:flex; flex-wrap:wrap; gap:9px;}
+  #moveToggle{min-height:52px; padding:0 18px; border:2px solid var(--line); border-radius:12px; cursor:pointer;
+    background:var(--panel2); color:var(--text); font:700 15px Inter,sans-serif;}
+  #moveToggle.active{border-color:var(--gold); color:#2a1a00; background:linear-gradient(180deg,#ffe27a,#f5c542 45%,#c98a12);}
+  #resetCustom{margin-top:18px; width:100%;}
+  @media(max-width:640px){ #removeBg{margin:8px 0 0;} .movebtns>*{flex:1 1 140px;} }
 </style>
 </head>
 <body>
@@ -113,7 +166,7 @@
   <header class="hero">
     <h1>⚔️ CoC POSTER MAKER</h1>
     <p class="tagline">Tomar clan er jonno premium poster banaw 1 minute e — template choose koro, number bosaw, download kore soja Facebook e post koro. Kono design skill lagbe na!</p>
-    <div class="badges"><span>🏆 16 TA TEMPLATE</span><span>📐 3 TA SIZE</span><span>🇧🇩 BANGLA HEADLINE</span><span>⬇ FREE PNG DOWNLOAD</span></div>
+    <div class="badges"><span>🏆 16 TA TEMPLATE</span><span>📐 3 TA SIZE</span><span>🇧🇩 BANGLA HEADLINE</span><span>🎨 CUSTOMIZE OPTION</span><span>⬇ FREE PNG DOWNLOAD</span></div>
   </header>
   <section class="steps" aria-label="Kemne use korba">
     <div class="step"><div class="num">1</div><div><h3>Template select koro</h3><p>Nicher dropdown theke poster type choose koro — CWL, War, Recruitment, aro onek.</p></div></div>
@@ -139,7 +192,65 @@
       <div class="sizebar" id="sizebar">
         <span class="lbl">Size</span>
       </div>
-      <div class="stage" id="stage"><canvas id="poster" width="1920" height="1280"></canvas></div>
+      <div class="stage" id="stage"><canvas id="poster" width="1920" height="1280"></canvas><div id="dropHint" hidden>📷 Pic ta chere daw — poster er background hoye jabe</div></div>
+      <p id="moveHint" hidden>✋ <b>Move mode ON</b> — poster er headline, stats ar ribbon drag kore issa moto jaygay soraw. Download PNG te ei guide line gula ashbe na.</p>
+      <section class="customize" aria-label="Customize poster">
+        <button id="customizeToggle" type="button" aria-expanded="false">
+          <span class="grow">🎨 Customize / Sajaw <small>Optional — nijer background pic, fancy font, color theme ar drag kore text sorano. Na chaile ager premium style ei thakbe.</small></span>
+          <span id="customizeChevron">▾</span>
+        </button>
+        <div id="customizeBody" hidden>
+          <div class="custsec">
+            <h3>🖼️ NIJER BACKGROUND PIC</h3>
+            <div class="bgdrop" id="bgDrop">
+              <label class="uploadbtn" for="bgInput">📷 Background Pic Upload Koro</label>
+              <input id="bgInput" type="file" accept="image/*" hidden>
+              <button class="ghostbtn" id="removeBg" type="button" hidden>✕ Pic Soraw</button>
+              <p id="bgStatus">Template er background use hocche. Nijer pic dile lekha gula setar uporei thakbe — preview poster er upor pic drag-drop koreo dite paro.</p>
+            </div>
+          </div>
+          <div class="custsec">
+            <h3>🌈 COLOR COMBINATION THEME</h3>
+            <div class="themechips" id="themeChips"></div>
+            <p class="note">Ekta theme choose korle headline, subline, stat card, ribbon ar frame — sob ek sathe oi color combination e sajbe.</p>
+          </div>
+          <div class="custsec">
+            <h3>✍️ HEADLINE FONT</h3>
+            <select id="fontSelect" aria-label="Headline font">
+              <option value="bebas" style="font-family:'Bebas Neue',sans-serif">Bebas Neue (Default)</option>
+              <option value="anton" style="font-family:Anton,sans-serif">Anton — Bold</option>
+              <option value="cinzel" style="font-family:Cinzel,serif">Cinzel — Royal</option>
+              <option value="playfair" style="font-family:'Playfair Display',serif">Playfair Display — Elegant</option>
+              <option value="pacifico" style="font-family:Pacifico,cursive">Pacifico — Script</option>
+              <option value="orbitron" style="font-family:Orbitron,sans-serif">Orbitron — Futuristic</option>
+              <option value="bangers" style="font-family:Bangers,cursive">Bangers — Comic</option>
+            </select>
+            <p class="note">Bangla headline on thakle headline Bangla font ei ashbe, fancy font English headline er jonno.</p>
+          </div>
+          <div class="custsec">
+            <h3>🎨 TEXT COLOR</h3>
+            <div class="colorgrid">
+              <div class="colorrow">
+                <label for="headlineColor">Headline Color</label>
+                <div class="colorpick"><input type="color" id="headlineColor" value="#f5c542"><div class="swatches" id="headlineSwatches"></div></div>
+              </div>
+              <div class="colorrow">
+                <label for="subColor">Subline / Stat Color</label>
+                <div class="colorpick"><input type="color" id="subColor" value="#ffffff"><div class="swatches" id="subSwatches"></div></div>
+              </div>
+            </div>
+          </div>
+          <div class="custsec">
+            <h3>✋ TEXT DRAG KORE SORAW</h3>
+            <div class="movebtns">
+              <button id="moveToggle" type="button" aria-pressed="false">✋ Move Text: OFF</button>
+              <button class="ghostbtn" id="resetPos" type="button">↺ Position Reset</button>
+            </div>
+            <p class="note">Move mode on kore poster er upor headline block, stats block ar ribbon — alada alada drag kore issa moto jaygay bosaw. Phone e touch, PC te mouse — duitai cholbe.</p>
+          </div>
+          <button class="ghostbtn" id="resetCustom" type="button">↺ Sob Customize Reset Koro (Default Style)</button>
+        </div>
+      </section>
     </div>
     <div class="panel">
       <h2 id="panelTitle">POSTER DETAILS</h2>
@@ -535,6 +646,120 @@ function savePreset(){
 }
 applyPreset();
 
+
+/* ---------- customize: theme / font / color / bg / drag ---------- */
+var THEMES = {
+  'gold-black': {name:'Gold-Black', base:'#f5c542', grad:['#fff6c9','#ffe27a','#f5c542','#b97e0e','#ffd968','#8a5a06'],
+    accent:'#f5c542', sub:'#ffffff', top:'#ffe9a8', label:'#f3e5bb', frame:'#f5c542',
+    ribbon:['#ffeeb0','#f7cd55','#d99a16','#a87408'], ribbonText:'#2a1a00', ribbonDark:'#8a5a06',
+    cardTint:null, stroke:'#5c3a00', dark:'#3a2200'},
+  'silver-blue': {name:'Silver-Blue', base:'#93c5fd', grad:['#ffffff','#dbeafe','#93c5fd','#2563eb','#bfdbfe','#1e3a8a'],
+    accent:'#7db4ff', sub:'#eaf4ff', top:'#dbeafe', label:'#bfdbfe', frame:'#93c5fd',
+    ribbon:['#ffffff','#bfdbfe','#60a5fa','#2563eb'], ribbonText:'#0a1f44', ribbonDark:'#1d4ed8',
+    cardTint:'rgba(4,14,40,0.82)', stroke:'#0a2a5e', dark:'#061a3d'},
+  'crimson-white': {name:'Crimson-White', base:'#ef4444', grad:['#ffffff','#ffe4e0','#ff8a75','#dc2626','#ffb4a2','#7f1d1d'],
+    accent:'#ff7a5c', sub:'#ffffff', top:'#ffe4e0', label:'#fecaca', frame:'#f87171',
+    ribbon:['#fca5a5','#ef4444','#b91c1c','#7f1d1d'], ribbonText:'#ffffff', ribbonDark:'#7f1d1d',
+    cardTint:'rgba(40,6,6,0.84)', stroke:'#7f1d1d', dark:'#450a0a'},
+  'purple-gold': {name:'Purple-Gold (Legend)', base:'#a855f7', grad:['#f5e6ff','#d8b4fe','#a855f7','#6d28d9','#f5c542','#4c1d95'],
+    accent:'#d8b4fe', sub:'#f3e8ff', top:'#f5d0fe', label:'#e9d5ff', frame:'#f5c542',
+    ribbon:['#f5e6ff','#c084fc','#9333ea','#581c87'], ribbonText:'#2e1065', ribbonDark:'#581c87',
+    cardTint:'rgba(26,6,48,0.84)', stroke:'#3b0764', dark:'#2e1065'},
+  'emerald-gold': {name:'Emerald-Gold', base:'#10b981', grad:['#ecfdf5','#a7f3d0','#34d399','#059669','#f5c542','#064e3b'],
+    accent:'#34d399', sub:'#ecfdf5', top:'#d1fae5', label:'#a7f3d0', frame:'#f5c542',
+    ribbon:['#ecfdf5','#6ee7b7','#10b981','#065f46'], ribbonText:'#022c22', ribbonDark:'#065f46',
+    cardTint:'rgba(2,32,24,0.84)', stroke:'#064e3b', dark:'#022c22'},
+  'rose-gold': {name:'Rose-Gold', base:'#e5989b', grad:['#fff5f0','#ffd9c9','#f4b8a0','#e5989b','#ffcdb2','#9d5c63'],
+    accent:'#f4a9b8', sub:'#fff1f2', top:'#ffe4e6', label:'#fecdd3', frame:'#e5989b',
+    ribbon:['#fff5f0','#ffcdb2','#f4a9b8','#c97b84'], ribbonText:'#4a1520', ribbonDark:'#9d5c63',
+    cardTint:'rgba(40,8,20,0.84)', stroke:'#6d213c', dark:'#4a1520'}
+};
+var THEME_ORDER = ['gold-black','silver-blue','crimson-white','purple-gold','emerald-gold','rose-gold'];
+var FONT_DEFS = {
+  bebas:{family:'"Bebas Neue", sans-serif', weight:'', scale:1, spacing:4},
+  anton:{family:'Anton, sans-serif', weight:'', scale:0.82, spacing:2},
+  cinzel:{family:'Cinzel, serif', weight:'700', scale:0.78, spacing:3},
+  playfair:{family:'"Playfair Display", serif', weight:'800', scale:0.76, spacing:1},
+  pacifico:{family:'Pacifico, cursive', weight:'', scale:0.68, spacing:0},
+  orbitron:{family:'Orbitron, sans-serif', weight:'800', scale:0.66, spacing:2},
+  bangers:{family:'Bangers, cursive', weight:'', scale:0.95, spacing:3}
+};
+var customThemeKey = 'gold-black';
+var customFontKey = 'bebas';
+var customHeadlineColor = null;
+var customSubColor = null;
+var customBgImg = null;
+var customBgUrl = null;
+var moveMode = false;
+var textOffsets = {headline:{x:0,y:0}, stats:{x:0,y:0}, ribbon:{x:0,y:0}};
+var hitBoxes = {};
+function themeDef(){ return THEMES[customThemeKey]; }
+function isDefaultTheme(){ return customThemeKey === 'gold-black' && !customHeadlineColor && !customSubColor; }
+function hexRgb(hex){
+  hex = String(hex||'#000000').replace('#','');
+  if (hex.length === 3) hex = hex[0]+hex[0]+hex[1]+hex[1]+hex[2]+hex[2];
+  return [parseInt(hex.slice(0,2),16)||0, parseInt(hex.slice(2,4),16)||0, parseInt(hex.slice(4,6),16)||0];
+}
+function rgbaHex(hex,a){ var c = hexRgb(hex); return 'rgba(' + c[0] + ',' + c[1] + ',' + c[2] + ',' + a + ')'; }
+function shadeHex(hex,amt){
+  var c = hexRgb(hex);
+  var out = c.map(function(v){
+    var n = amt >= 0 ? v + (255-v)*amt : v*(1+amt);
+    return Math.max(0, Math.min(255, Math.round(n)));
+  });
+  return '#' + out.map(function(v){ return ('0'+v.toString(16)).slice(-2); }).join('');
+}
+function gradStops(){
+  if (customHeadlineColor){
+    var b = customHeadlineColor;
+    return [shadeHex(b,0.72), shadeHex(b,0.38), b, shadeHex(b,-0.28), shadeHex(b,0.18), shadeHex(b,-0.5)];
+  }
+  return themeDef().grad;
+}
+function gradColor(i){ return gradStops()[i]; }
+function frameColor(){ return customHeadlineColor && customThemeKey==='gold-black' ? customHeadlineColor : themeDef().frame; }
+function iconColor(){ return customThemeKey==='gold-black' ? (customHeadlineColor || '#f5c542') : themeDef().accent; }
+function effAccent(t){ return customThemeKey==='gold-black' ? t.accent : themeDef().accent; }
+function effCardTint(t){ return themeDef().cardTint || t.cardTint; }
+function effSub(){ return customSubColor || themeDef().sub; }
+function themeTop(){ return customHeadlineColor ? shadeHex(customHeadlineColor,0.55) : themeDef().top; }
+function themeLabel(){ return customSubColor || themeDef().label; }
+function headlineStroke(){ return customHeadlineColor ? shadeHex(customHeadlineColor,-0.62) : themeDef().stroke; }
+function headlineDark(){ return customHeadlineColor ? shadeHex(customHeadlineColor,-0.78) : themeDef().dark; }
+function offPx(key){ return {x:textOffsets[key].x*W, y:textOffsets[key].y*H}; }
+function translateOff(key){ var o = offPx(key); ctx.translate(o.x, o.y); }
+function loadCustomFont(){
+  var f = FONT_DEFS[customFontKey];
+  if (document.fonts && document.fonts.load){
+    return document.fonts.load((f.weight||'400') + ' 100px ' + f.family.split(',')[0]).then(function(){ draw(); });
+  }
+  return Promise.resolve();
+}
+function drawMoveGuides(){
+  ctx.save();
+  ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+  [['headline','HEADLINE'],['stats','STATS'],['ribbon','RIBBON']].forEach(function(pair){
+    var key = pair[0], b = hitBoxes[key];
+    if (!b) return;
+    var o = offPx(key);
+    var x = b.x+o.x, y = b.y+o.y;
+    ctx.fillStyle = 'rgba(245,197,66,0.10)';
+    ctx.fillRect(x,y,b.w,b.h);
+    ctx.strokeStyle = '#f5c542'; ctx.lineWidth = 3;
+    ctx.setLineDash([16,11]);
+    ctx.strokeRect(x,y,b.w,b.h);
+    ctx.setLineDash([]);
+    ctx.font = '30px Anton, sans-serif';
+    var lw = ctx.measureText(pair[1]).width + 34;
+    ctx.fillStyle = iconColor();
+    rr(x, y-40, lw, 40, 9); ctx.fill();
+    ctx.fillStyle = '#2a1a00';
+    ctx.fillText(pair[1], x+17, y-19);
+  });
+  ctx.restore();
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+}
+
 /* ---------- Bangla headline ---------- */
 var banglaHeadline = false;
 var BANGLA_HEADLINES = {
@@ -546,13 +771,13 @@ var BANGLA_HEADLINES = {
 };
 function isBangla(text){ return /[\u0980-\u09FF]/.test(text || ''); }
 function headlineFamily(text){
-  return (banglaHeadline || isBangla(text)) ? '"Hind Siliguri", sans-serif' : '"Bebas Neue", sans-serif';
+  return (banglaHeadline || isBangla(text)) ? '"Hind Siliguri", sans-serif' : FONT_DEFS[customFontKey].family;
 }
 function headlineWeight(text){
-  return (banglaHeadline || isBangla(text)) ? '700' : '';
+  return (banglaHeadline || isBangla(text)) ? '700' : FONT_DEFS[customFontKey].weight;
 }
 function headlineScale(text){
-  return (banglaHeadline || isBangla(text)) ? 0.82 : 1;
+  return (banglaHeadline || isBangla(text)) ? 0.82 : FONT_DEFS[customFontKey].scale;
 }
 function syncBanglaHeadline(id){
   var bn = BANGLA_HEADLINES[id];
@@ -781,9 +1006,10 @@ function fitFont(text, family, size, maxW, weight){
 }
 function goldGrad(y0,y1){
   var g = ctx.createLinearGradient(0,y0,0,y1);
-  g.addColorStop(0,'#fff6c9'); g.addColorStop(0.28,'#ffe27a');
-  g.addColorStop(0.52,'#f5c542'); g.addColorStop(0.74,'#b97e0e');
-  g.addColorStop(0.9,'#ffd968'); g.addColorStop(1,'#8a5a06');
+  var st = gradStops();
+  g.addColorStop(0,st[0]); g.addColorStop(0.28,st[1]);
+  g.addColorStop(0.52,st[2]); g.addColorStop(0.74,st[3]);
+  g.addColorStop(0.9,st[4]); g.addColorStop(1,st[5]);
   return g;
 }
 function starPath(cx,cy,r){
@@ -865,50 +1091,55 @@ function drawIcon(kind,cx,cy,s,color){
 }
 function drawGoldText(text, y, size, isHeadline){
   var bangla = isBangla(text) || (isHeadline && banglaHeadline);
-  ctx.font = (bangla ? '700 ' : '') + size + 'px ' +
-    (bangla ? '"Hind Siliguri", sans-serif' : '"Bebas Neue", sans-serif');
-  try{ ctx.letterSpacing = bangla ? '0px' : '4px'; }catch(e){}
+  var fam = bangla ? '"Hind Siliguri", sans-serif'
+    : (isHeadline ? FONT_DEFS[customFontKey].family : '"Bebas Neue", sans-serif');
+  var wt = bangla ? '700 ' : (isHeadline && FONT_DEFS[customFontKey].weight ? FONT_DEFS[customFontKey].weight + ' ' : '');
+  ctx.font = wt + size + 'px ' + fam;
+  try{ ctx.letterSpacing = bangla ? '0px' : ((isHeadline ? FONT_DEFS[customFontKey].spacing : 4) + 'px'); }catch(e){}
   ctx.lineJoin = 'round';
   ctx.shadowColor='rgba(0,0,0,0.85)'; ctx.shadowBlur=30; ctx.shadowOffsetY=14;
-  ctx.fillStyle = '#3a2200';
+  ctx.fillStyle = headlineDark();
   var steps = Math.max(6, Math.round(size/16));
   for (var i=steps;i>=1;i--) ctx.fillText(text, W/2, y + i*1.6);
   ctx.shadowBlur=0; ctx.shadowOffsetY=0;
-  ctx.strokeStyle = '#5c3a00'; ctx.lineWidth = Math.max(3, size*0.035);
+  ctx.strokeStyle = headlineStroke(); ctx.lineWidth = Math.max(3, size*0.035);
   ctx.strokeText(text, W/2, y);
   ctx.fillStyle = goldGrad(y-size*0.55, y+size*0.5);
   ctx.fillText(text, W/2, y);
-  ctx.strokeStyle = 'rgba(255,246,201,0.55)'; ctx.lineWidth = 1.6;
+  ctx.strokeStyle = rgbaHex(gradColor(0),0.55); ctx.lineWidth = 1.6;
   ctx.strokeText(text, W/2, y-2);
   try{ ctx.letterSpacing = '0px'; }catch(e){}
 }
 function panelBox(x,y,w,h,tint,strong,border){
   ctx.save();
-  ctx.shadowColor = strong ? 'rgba(245,197,66,0.45)' : 'rgba(0,0,0,0.7)';
+  ctx.shadowColor = strong ? rgbaHex(frameColor(),0.45) : 'rgba(0,0,0,0.7)';
   ctx.shadowBlur = strong ? 34 : 24; ctx.shadowOffsetY = 10;
   rr(x,y,w,h,18); ctx.fillStyle = tint; ctx.fill();
   ctx.restore();
   rr(x,y,w,h,18);
-  ctx.strokeStyle = border || '#f5c542'; ctx.lineWidth = strong ? 4 : 3; ctx.stroke();
+  ctx.strokeStyle = border || frameColor(); ctx.lineWidth = strong ? 4 : 3; ctx.stroke();
   rr(x+7,y+7,w-14,h-14,13);
-  ctx.strokeStyle = 'rgba(245,197,66,0.35)'; ctx.lineWidth = 1.5; ctx.stroke();
+  ctx.strokeStyle = rgbaHex(frameColor(),0.35); ctx.lineWidth = 1.5; ctx.stroke();
 }
 
 /* ---------- main draw ---------- */
-function draw(){
+function draw(forExport){
+  hitBoxes = {};
   var t = TYPES[current];
   var p = t.render(data[current]);
   var story = sizeKey === 'story', square = sizeKey === 'square';
   ctx.clearRect(0,0,W,H);
-  var img = images[t.bg];
+  var img = (customBgImg && customBgImg.complete && customBgImg.naturalWidth) ? customBgImg : images[t.bg];
+  var usingCustomBg = img === customBgImg;
   ctx.fillStyle = '#0a0812'; ctx.fillRect(0,0,W,H);
   if (img && img.complete && img.naturalWidth){
     var scale = Math.max(W/img.naturalWidth, H/img.naturalHeight);
     var dw = img.naturalWidth*scale, dh = img.naturalHeight*scale;
-    var focal = t.focal || 0.5;
+    var focal = usingCustomBg ? 0.5 : (t.focal || 0.5);
     var dx = Math.min(0, Math.max(W-dw, W/2 - dw*focal));
     ctx.drawImage(img, dx, (H-dh)/2, dw, dh);
   }
+  if (usingCustomBg){ ctx.fillStyle = 'rgba(0,0,0,0.28)'; ctx.fillRect(0,0,W,H); }
   var g = ctx.createLinearGradient(0,H*0.28,0,H);
   g.addColorStop(0,'rgba(0,0,0,0)'); g.addColorStop(0.45,'rgba(0,0,0,0.45)');
   g.addColorStop(1,'rgba(0,0,0,0.88)');
@@ -918,11 +1149,11 @@ function draw(){
   ctx.fillStyle = gt; ctx.fillRect(0,0,W,180);
 
   var m = story ? 22 : 26;
-  ctx.strokeStyle = 'rgba(245,197,66,0.95)'; ctx.lineWidth = 3;
+  ctx.strokeStyle = rgbaHex(frameColor(),0.95); ctx.lineWidth = 3;
   ctx.strokeRect(m,m,W-2*m,H-2*m);
-  ctx.strokeStyle = 'rgba(245,197,66,0.45)'; ctx.lineWidth = 1.5;
+  ctx.strokeStyle = rgbaHex(frameColor(),0.45); ctx.lineWidth = 1.5;
   ctx.strokeRect(m+14,m+14,W-2*(m+14),H-2*(m+14));
-  ctx.fillStyle = '#f5c542';
+  ctx.fillStyle = iconColor();
   [[m,m],[W-m,m],[m,H-m],[W-m,H-m]].forEach(function(c){ starPath(c[0],c[1],17); ctx.fill(); });
   [[W/2,m],[W/2,H-m],[m,H/2],[W-m,H/2]].forEach(function(c){ diamond(c[0],c[1],13); ctx.fill(); });
 
@@ -936,12 +1167,12 @@ function draw(){
     ctx.font = '700 ' + ts + 'px Cinzel, "Hind Siliguri", serif';
     var tw = ctx.measureText(top).width + top.length*10;
     ctx.shadowColor='rgba(0,0,0,0.9)'; ctx.shadowBlur=14; ctx.shadowOffsetY=3;
-    ctx.fillStyle = '#ffe9a8';
+    ctx.fillStyle = themeTop();
     ctx.fillText(top, W/2, topY);
     ctx.shadowBlur=0; ctx.shadowOffsetY=0;
     try{ ctx.letterSpacing = '0px'; }catch(e){}
     if (W/2 - tw/2 - 170 > m + 30){
-      ctx.strokeStyle='rgba(245,197,66,0.8)'; ctx.lineWidth=2; ctx.fillStyle='#f5c542';
+      ctx.strokeStyle=rgbaHex(frameColor(),0.8); ctx.lineWidth=2; ctx.fillStyle=iconColor();
       ctx.beginPath(); ctx.moveTo(W/2-tw/2-150,topY); ctx.lineTo(W/2-tw/2-40,topY); ctx.stroke();
       ctx.beginPath(); ctx.moveTo(W/2+tw/2+40,topY); ctx.lineTo(W/2+tw/2+150,topY); ctx.stroke();
       diamond(W/2-tw/2-26,topY,9); ctx.fill();
@@ -963,26 +1194,32 @@ function draw(){
     var numBase = story ? 440 : (square ? 470 : 530);
     var ns = fitFont(p.number,'"Bebas Neue", sans-serif',numBase,W*0.72);
     var numY = H*(story?0.5:(square?0.5:0.46));
+    hitBoxes.stats = {x:W*0.22, y:numY-ns*0.52, w:W*0.56, h:ns*1.04};
+    ctx.save(); translateOff('stats');
     drawGoldText(p.number, numY, ns);
+    ctx.restore();
 
     var hs0 = fitFont(p.headline.toUpperCase(),headlineFamily(p.headline),
       (story?132:158)*headlineScale(p.headline),W*0.88,headlineWeight(p.headline));
     var hy0 = numY + ns*0.42 + hs0*0.5 + 34;
+    hitBoxes.headline = {x:W*0.06, y:hy0-hs0*0.55, w:W*0.88, h:hs0+150};
+    ctx.save(); translateOff('headline');
     drawGoldText(p.headline.toUpperCase(), hy0, hs0, true);
     if (p.sub){
       var ss0 = fitFont(p.sub,'Anton, "Hind Siliguri", sans-serif',story?40:46,W*0.86);
       ctx.font = ss0 + 'px Anton, "Hind Siliguri", sans-serif';
       try{ ctx.letterSpacing = isBangla(p.sub) ? '0px' : '3px'; }catch(e){}
       ctx.shadowColor='rgba(0,0,0,0.95)'; ctx.shadowBlur=16; ctx.shadowOffsetY=5;
-      ctx.fillStyle = '#ffffff';
+      ctx.fillStyle = effSub();
       ctx.fillText(p.sub, W/2, hy0 + hs0*0.5 + 56);
       ctx.shadowBlur=0; ctx.shadowOffsetY=0;
       try{ ctx.letterSpacing = '0px'; }catch(e){}
       if (hy0 + hs0*0.5 + 140 < ry){
-        ctx.fillStyle = '#f5c542';
+        ctx.fillStyle = iconColor();
         for (var si=-2; si<=2; si++){ starPath(W/2 + si*74, hy0 + hs0*0.5 + 122, si===0?19:14); ctx.fill(); }
       }
     }
+    ctx.restore();
   } else if (p.kind === 'vs'){
     /* blue glow left, red glow right */
     var glowL = ctx.createRadialGradient(W*0.22,H*0.46,40,W*0.22,H*0.46,W*0.42);
@@ -1005,27 +1242,33 @@ function draw(){
       ctx.font = nfs + 'px Anton, "Hind Siliguri", sans-serif';
       try{ ctx.letterSpacing = isBangla(nm) ? '0px' : '2px'; }catch(e){}
       ctx.shadowColor='rgba(0,0,0,0.95)'; ctx.shadowBlur=16; ctx.shadowOffsetY=5;
-      ctx.fillStyle = '#ffffff';
+      ctx.fillStyle = effSub();
       ctx.fillText(nm, cx, cy+ph/2-52);
       ctx.shadowBlur=0; ctx.shadowOffsetY=0;
       try{ ctx.letterSpacing = '0px'; }catch(e){}
     }
     function vsDate(cy){
       if (!p.sub) return;
+      ctx.save(); translateOff('stats');
       var dfs = fitFont(p.sub,'Anton, "Hind Siliguri", sans-serif',48,W*0.7);
       ctx.font = dfs + 'px Anton, "Hind Siliguri", sans-serif';
       try{ ctx.letterSpacing = '3px'; }catch(e){}
       var dw2 = ctx.measureText(p.sub).width + p.sub.length*3 + 170;
       panelBox((W-dw2)/2, cy-44, dw2, 88, 'rgba(10,6,2,0.82)', true);
       ctx.shadowColor='rgba(0,0,0,0.9)'; ctx.shadowBlur=12; ctx.shadowOffsetY=4;
-      ctx.fillStyle = '#ffe9a8';
+      ctx.fillStyle = themeTop();
       ctx.fillText(p.sub, W/2, cy+2);
       ctx.shadowBlur=0; ctx.shadowOffsetY=0;
       try{ ctx.letterSpacing = '0px'; }catch(e){}
-      ctx.fillStyle = '#f5c542';
+      ctx.fillStyle = iconColor();
       starPath((W-dw2)/2+46, cy, 16); ctx.fill();
       starPath((W+dw2)/2-46, cy, 16); ctx.fill();
+      hitBoxes.stats = {x:(W-dw2)/2 - textOffsets.headline.x*W, y:cy-44 - textOffsets.headline.y*H, w:dw2, h:88};
+      ctx.restore();
     }
+    hitBoxes.headline = story ? {x:W*0.08, y:H*0.2, w:W*0.84, h:H*0.56}
+                              : {x:W*0.05, y:H*0.3, w:W*0.9, h:H*0.34};
+    ctx.save(); translateOff('headline');
     if (story){
       vsPanel(W/2, H*0.315, W*0.84, 210, 'OUR CLAN', p.our, '#7db4ff', 'rgba(4,14,40,0.85)', 'crown');
       var vsS = fitFont('VS','"Bebas Neue", sans-serif',340,W*0.6);
@@ -1041,22 +1284,26 @@ function draw(){
       drawGoldText('VS', vsY, vsS2);
       vsDate(Math.min(ry-110, vsY + (square?300:290)));
     }
+    ctx.restore();
   } else if (p.kind === 'score'){
     var glowS = ctx.createRadialGradient(W/2,H*0.44,60,W/2,H*0.44,W*0.55);
-    glowS.addColorStop(0,'rgba(245,197,66,0.30)');
-    glowS.addColorStop(1,'rgba(245,197,66,0)');
+    glowS.addColorStop(0,rgbaHex(frameColor(),0.30));
+    glowS.addColorStop(1,rgbaHex(frameColor(),0));
     ctx.fillStyle = glowS; ctx.fillRect(0,0,W,H);
 
     var headS = (p.headline||'').toUpperCase();
     var hsS = fitFont(headS,headlineFamily(p.headline),
       (story?150:(square?190:220))*headlineScale(p.headline),W*0.88,headlineWeight(p.headline));
     var hyS = story ? H*0.235 : H*0.30;
+    ctx.save(); translateOff('headline');
     drawGoldText(headS, hyS, hsS, true);
 
     var scoreBase = story ? 300 : (square ? 300 : 330);
     var scS = fitFont(p.score,'"Bebas Neue", sans-serif',scoreBase,W*0.8);
     var scY = hyS + hsS*0.5 + scS*0.5 + (story?70:44);
     drawGoldText(p.score, scY, scS);
+    ctx.restore();
+    hitBoxes.headline = {x:W*0.06, y:hyS-hsS*0.55, w:W*0.88, h:(scY+scS*0.55)-(hyS-hsS*0.55)};
 
     function scorePanel(cx, cy, pw, label, name, accent, tint, icon){
       panelBox(cx-pw/2, cy-52, pw, 104, tint, false, accent);
@@ -1066,7 +1313,7 @@ function draw(){
       ctx.font = nfs + 'px Anton, "Hind Siliguri", sans-serif';
       try{ ctx.letterSpacing = isBangla(nm) ? '0px' : '2px'; }catch(e){}
       ctx.shadowColor='rgba(0,0,0,0.95)'; ctx.shadowBlur=12; ctx.shadowOffsetY=4;
-      ctx.fillStyle = '#ffffff';
+      ctx.fillStyle = effSub();
       ctx.fillText(nm, cx+34, cy+2);
       ctx.shadowBlur=0; ctx.shadowOffsetY=0;
       try{ ctx.letterSpacing = '0px'; }catch(e){}
@@ -1077,6 +1324,8 @@ function draw(){
       try{ ctx.letterSpacing = '0px'; }catch(e){}
     }
     var nameY = scY + scS*0.5 + (story?130:104);
+    hitBoxes.stats = {x:W*0.05, y:nameY-92, w:W*0.9, h:story?430:270};
+    ctx.save(); translateOff('stats');
     if (story){
       scorePanel(W/2, nameY, W*0.84, 'OUR CLAN', p.our, '#7db4ff', 'rgba(4,14,40,0.85)', 'crown');
       scorePanel(W/2, nameY+168, W*0.84, 'ENEMY CLAN', p.enemy, '#ff7a5c', 'rgba(40,6,2,0.85)', 'shield');
@@ -1094,18 +1343,19 @@ function draw(){
       var dwS = ctx.measureText(p.sub).width + p.sub.length*3 + 170;
       panelBox((W-dwS)/2, pillY-44, dwS, 88, 'rgba(10,6,2,0.82)', true);
       ctx.shadowColor='rgba(0,0,0,0.9)'; ctx.shadowBlur=12; ctx.shadowOffsetY=4;
-      ctx.fillStyle = '#ffe9a8';
+      ctx.fillStyle = themeTop();
       ctx.fillText(p.sub, W/2, pillY+2);
       ctx.shadowBlur=0; ctx.shadowOffsetY=0;
       try{ ctx.letterSpacing = '0px'; }catch(e){}
-      ctx.fillStyle = '#f5c542';
+      ctx.fillStyle = iconColor();
       starPath((W-dwS)/2+46, pillY, 16); ctx.fill();
       starPath((W+dwS)/2-46, pillY, 16); ctx.fill();
     }
+    ctx.restore();
   } else if (p.kind === 'center'){
     var glowC = ctx.createRadialGradient(W/2,H*0.47,60,W/2,H*0.47,W*0.55);
-    glowC.addColorStop(0,'rgba(245,197,66,0.26)');
-    glowC.addColorStop(1,'rgba(245,197,66,0)');
+    glowC.addColorStop(0,rgbaHex(frameColor(),0.26));
+    glowC.addColorStop(1,rgbaHex(frameColor(),0));
     ctx.fillStyle = glowC; ctx.fillRect(0,0,W,H);
 
     var headC = (p.headline||'').toUpperCase();
@@ -1123,8 +1373,13 @@ function draw(){
     var availTop = topY + 70, availBot = ry - 46;
     var cyC = availTop + Math.max(0,(availBot-availTop-stackH))/2;
 
+    hitBoxes.headline = {x:W*0.06, y:cyC, w:W*0.88, h:hsC};
+    ctx.save(); translateOff('headline');
     drawGoldText(headC, cyC + hsC*0.5, hsC, true);
+    ctx.restore();
     cyC += hsC;
+    hitBoxes.stats = {x:W*0.08, y:cyC, w:W*0.84, h:Math.max(90, stackH-hsC+70)};
+    ctx.save(); translateOff('stats');
     if (numC){
       drawGoldText(numC, cyC + 34 + nsC*0.5, nsC);
       cyC += 34 + nsC;
@@ -1132,7 +1387,7 @@ function draw(){
         try{ ctx.letterSpacing = '8px'; }catch(e){}
         ctx.font = '700 34px Cinzel, "Hind Siliguri", serif';
         ctx.shadowColor='rgba(0,0,0,0.95)'; ctx.shadowBlur=14; ctx.shadowOffsetY=4;
-        ctx.fillStyle = '#ffe9a8';
+        ctx.fillStyle = themeTop();
         ctx.fillText(p.numberLabel, W/2, cyC + 34);
         ctx.shadowBlur=0; ctx.shadowOffsetY=0;
         try{ ctx.letterSpacing = '0px'; }catch(e){}
@@ -1143,7 +1398,7 @@ function draw(){
       ctx.font = ssC + 'px Anton, "Hind Siliguri", sans-serif';
       try{ ctx.letterSpacing = isBangla(subC) ? '0px' : '3px'; }catch(e){}
       ctx.shadowColor='rgba(0,0,0,0.95)'; ctx.shadowBlur=16; ctx.shadowOffsetY=5;
-      ctx.fillStyle = '#ffffff';
+      ctx.fillStyle = effSub();
       ctx.fillText(subC, W/2, cyC + 44 + ssC*0.5);
       ctx.shadowBlur=0; ctx.shadowOffsetY=0;
       try{ ctx.letterSpacing = '0px'; }catch(e){}
@@ -1153,16 +1408,17 @@ function draw(){
       ctx.font = s2C + 'px Anton, "Hind Siliguri", sans-serif';
       try{ ctx.letterSpacing = isBangla(sub2C) ? '0px' : '3px'; }catch(e){}
       ctx.shadowColor='rgba(0,0,0,0.95)'; ctx.shadowBlur=14; ctx.shadowOffsetY=4;
-      ctx.fillStyle = t.accent;
+      ctx.fillStyle = effAccent(t);
       ctx.fillText(sub2C, W/2, cyC + 36 + s2C*0.5);
       ctx.shadowBlur=0; ctx.shadowOffsetY=0;
       try{ ctx.letterSpacing = '0px'; }catch(e){}
       cyC += 36 + s2C;
     }
     if (cyC + 74 < ry){
-      ctx.fillStyle = '#f5c542';
+      ctx.fillStyle = iconColor();
       for (var ci=-2; ci<=2; ci++){ starPath(W/2 + ci*74, cyC + 58, ci===0?19:14); ctx.fill(); }
     }
+    ctx.restore();
   } else {
     /* bottom block geometry */
     var blockW, blockH, cols, rows, cellH, cellGap = 20;
@@ -1206,6 +1462,9 @@ function draw(){
     var subSpace = (p.sub ? (p.kind==='congrats' ? 118 : 84) : 0) + (p.sub2 ? 64 : 0);
     var hy = blockY - subSpace - hs*0.5 - 30;
     hy = Math.max(hy, topY + hs*0.5 + 64);
+    hitBoxes.headline = {x:W*0.06, y:hy-hs*0.55, w:W*0.88, h:hs+subSpace+46};
+    hitBoxes.stats = {x:blockX, y:blockY, w:blockW, h:blockH};
+    ctx.save(); translateOff('headline');
     drawGoldText(head, hy, hs, true);
 
     var sy = hy + hs*0.5 + 54;
@@ -1215,7 +1474,7 @@ function draw(){
       ctx.font = ss + 'px Anton, "Hind Siliguri", sans-serif';
       try{ ctx.letterSpacing = isBangla(p.sub) ? '0px' : '3px'; }catch(e){}
       ctx.shadowColor='rgba(0,0,0,0.95)'; ctx.shadowBlur=16; ctx.shadowOffsetY=5;
-      ctx.fillStyle = '#ffffff';
+      ctx.fillStyle = effSub();
       ctx.fillText(p.sub, W/2, sy);
       ctx.shadowBlur=0; ctx.shadowOffsetY=0;
       try{ ctx.letterSpacing = '0px'; }catch(e){}
@@ -1225,18 +1484,20 @@ function draw(){
       ctx.font = s2 + 'px Anton, "Hind Siliguri", sans-serif';
       try{ ctx.letterSpacing = isBangla(p.sub2) ? '0px' : '3px'; }catch(e){}
       ctx.shadowColor='rgba(0,0,0,0.95)'; ctx.shadowBlur=14; ctx.shadowOffsetY=4;
-      ctx.fillStyle = t.accent;
+      ctx.fillStyle = effAccent(t);
       ctx.fillText(p.sub2, W/2, sy + 64);
       ctx.shadowBlur=0; ctx.shadowOffsetY=0;
       try{ ctx.letterSpacing = '0px'; }catch(e){}
     }
 
+    ctx.restore();
+    ctx.save(); translateOff('stats');
     if (p.kind === 'cards'){
       var cw = (blockW - cellGap*(cols-1)) / cols;
       p.cards.forEach(function(card, idx){
         var x = blockX + (idx%cols)*(cw+cellGap);
         var y = blockY + Math.floor(idx/cols)*(cellH+cellGap);
-        panelBox(x,y,cw,cellH,t.cardTint,false);
+        panelBox(x,y,cw,cellH,effCardTint(t),false);
         var iconS = Math.min(78, cw*0.26);
         var val = String(card.value||'');
         var vs = fitFont(val,'"Bebas Neue", sans-serif',story&&cols===1?92:82,cw-iconS-78);
@@ -1250,7 +1511,7 @@ function draw(){
         var textW = Math.max(vw, lw);
         var groupW = iconS + 32 + textW;
         var gx = x + (cw-groupW)/2;
-        drawIcon(card.icon, gx+iconS/2, y+cellH/2, iconS, '#f5c542');
+        drawIcon(card.icon, gx+iconS/2, y+cellH/2, iconS, iconColor());
         ctx.textAlign = 'left';
         ctx.font = vs + 'px "Bebas Neue", sans-serif';
         ctx.shadowColor='rgba(0,0,0,0.8)'; ctx.shadowBlur=10; ctx.shadowOffsetY=4;
@@ -1259,7 +1520,7 @@ function draw(){
         ctx.shadowBlur=0; ctx.shadowOffsetY=0;
         try{ ctx.letterSpacing = '4px'; }catch(e){}
         ctx.font = '700 ' + labelSize + 'px Cinzel, "Hind Siliguri", serif';
-        ctx.fillStyle = '#f3e5bb';
+        ctx.fillStyle = themeLabel();
         ctx.fillText(card.label, gx+iconS+34, y+cellH/2+36);
         try{ ctx.letterSpacing = '0px'; }catch(e){}
         ctx.textAlign = 'center';
@@ -1269,20 +1530,20 @@ function draw(){
       p.list.forEach(function(name, idx){
         var x = blockX + (idx%cols)*(ww+cellGap);
         var y = blockY + Math.floor(idx/cols)*(cellH+cellGap);
-        panelBox(x,y,ww,cellH,t.cardTint, idx===0);
+        panelBox(x,y,ww,cellH,effCardTint(t), idx===0);
         var bcx = x + 52, bcy = y + cellH/2;
         var bg2 = ctx.createLinearGradient(0,bcy-32,0,bcy+32);
-        bg2.addColorStop(0,'#ffeeb0'); bg2.addColorStop(0.5,'#f5c542'); bg2.addColorStop(1,'#a87408');
+        bg2.addColorStop(0,gradColor(0)); bg2.addColorStop(0.5,gradColor(2)); bg2.addColorStop(1,gradColor(5));
         ctx.beginPath(); ctx.arc(bcx,bcy,32,0,Math.PI*2);
         ctx.fillStyle = bg2; ctx.fill();
-        ctx.strokeStyle='rgba(92,58,0,0.9)'; ctx.lineWidth=2.5; ctx.stroke();
+        ctx.strokeStyle=rgbaHex(headlineStroke(),0.9); ctx.lineWidth=2.5; ctx.stroke();
         drawIcon(idx===0?'crown':'trophy', bcx, bcy, 42, '#4a2c00');
         var nm = name.toUpperCase();
         var nfs = fitFont(nm,'Anton, "Hind Siliguri", sans-serif',story?42:46,ww-150);
         ctx.font = nfs + 'px Anton, "Hind Siliguri", sans-serif';
         try{ ctx.letterSpacing = '2px'; }catch(e){}
         ctx.shadowColor='rgba(0,0,0,0.9)'; ctx.shadowBlur=12; ctx.shadowOffsetY=4;
-        ctx.fillStyle = '#fff3cf';
+        ctx.fillStyle = effSub();
         ctx.fillText(nm, x + 96 + (ww-110)/2, bcy+2);
         ctx.shadowBlur=0; ctx.shadowOffsetY=0;
         try{ ctx.letterSpacing = '0px'; }catch(e){}
@@ -1290,26 +1551,26 @@ function draw(){
     } else if (p.kind === 'top') { /* top list */
       p.list.forEach(function(row, idx){
         var y = blockY + idx*(cellH+cellGap);
-        panelBox(blockX,y,blockW,cellH,t.cardTint, idx===0);
+        panelBox(blockX,y,blockW,cellH,effCardTint(t), idx===0);
         var bcx = blockX + 58, bcy = y + cellH/2;
         var bg3 = ctx.createLinearGradient(0,bcy-34,0,bcy+34);
-        if (idx===0){ bg3.addColorStop(0,'#fff6c9'); bg3.addColorStop(0.5,'#f5c542'); bg3.addColorStop(1,'#a87408'); }
+        if (idx===0){ bg3.addColorStop(0,gradColor(0)); bg3.addColorStop(0.5,gradColor(2)); bg3.addColorStop(1,gradColor(5)); }
         else if (idx===1){ bg3.addColorStop(0,'#ffffff'); bg3.addColorStop(0.5,'#cfd6e4'); bg3.addColorStop(1,'#8b95ab'); }
         else if (idx===2){ bg3.addColorStop(0,'#ffd9ae'); bg3.addColorStop(0.5,'#e08a3c'); bg3.addColorStop(1,'#8a4d12'); }
         else { bg3.addColorStop(0,'#3a3358'); bg3.addColorStop(1,'#211c38'); }
         ctx.beginPath(); ctx.arc(bcx,bcy,34,0,Math.PI*2);
         ctx.fillStyle = bg3; ctx.fill();
-        ctx.strokeStyle = idx<3 ? 'rgba(92,58,0,0.9)' : 'rgba(245,197,66,0.7)';
+        ctx.strokeStyle = idx<3 ? rgbaHex(headlineStroke(),0.9) : rgbaHex(frameColor(),0.7);
         ctx.lineWidth=2.5; ctx.stroke();
         ctx.font = '64px "Bebas Neue", sans-serif';
-        ctx.fillStyle = idx<3 ? '#2a1a00' : '#ffe9a8';
+        ctx.fillStyle = idx<3 ? headlineDark() : themeTop();
         ctx.fillText(String(idx+1), bcx, bcy+3);
 
         var starTxt = String(row.stars||'0');
         ctx.font = '72px "Bebas Neue", sans-serif';
         var stw = ctx.measureText(starTxt).width;
         var starX = blockX + blockW - 44 - stw - 30;
-        drawIcon('star', starX, bcy, 52, '#f5c542');
+        drawIcon('star', starX, bcy, 52, iconColor());
         ctx.textAlign = 'left';
         ctx.shadowColor='rgba(0,0,0,0.8)'; ctx.shadowBlur=10; ctx.shadowOffsetY=4;
         ctx.fillStyle = goldGrad(y+10, y+cellH-10);
@@ -1322,7 +1583,7 @@ function draw(){
         ctx.font = nfs + 'px Anton, "Hind Siliguri", sans-serif';
         try{ ctx.letterSpacing = '2px'; }catch(e){}
         ctx.shadowColor='rgba(0,0,0,0.9)'; ctx.shadowBlur=12; ctx.shadowOffsetY=4;
-        ctx.fillStyle = '#ffffff';
+        ctx.fillStyle = effSub();
         ctx.fillText(nm, blockX+118, bcy+2);
         ctx.shadowBlur=0; ctx.shadowOffsetY=0;
         try{ ctx.letterSpacing = '0px'; }catch(e){}
@@ -1331,13 +1592,13 @@ function draw(){
     } else if (p.kind === 'monthly') {
       p.list.forEach(function(row, idx){
         var y = blockY + idx*(cellH+cellGap);
-        panelBox(blockX,y,blockW,cellH,t.cardTint, idx===0);
+        panelBox(blockX,y,blockW,cellH,effCardTint(t), idx===0);
         var bcx = blockX + 58, bcy = y + cellH/2;
         var bg4 = ctx.createLinearGradient(0,bcy-34,0,bcy+34);
-        bg4.addColorStop(0,'#fff6c9'); bg4.addColorStop(0.5,'#f5c542'); bg4.addColorStop(1,'#a87408');
+        bg4.addColorStop(0,gradColor(0)); bg4.addColorStop(0.5,gradColor(2)); bg4.addColorStop(1,gradColor(5));
         ctx.beginPath(); ctx.arc(bcx,bcy,34,0,Math.PI*2);
         ctx.fillStyle = bg4; ctx.fill();
-        ctx.strokeStyle='rgba(92,58,0,0.9)'; ctx.lineWidth=2.5; ctx.stroke();
+        ctx.strokeStyle=rgbaHex(headlineStroke(),0.9); ctx.lineWidth=2.5; ctx.stroke();
         drawIcon(idx===0?'crown':'shield', bcx, bcy, 44, '#4a2c00');
 
         var nm = String(row.name||'').toUpperCase();
@@ -1348,25 +1609,25 @@ function draw(){
           ctx.font = nfsS + 'px Anton, "Hind Siliguri", sans-serif';
           try{ ctx.letterSpacing = isBangla(nm) ? '0px' : '2px'; }catch(e){}
           ctx.shadowColor='rgba(0,0,0,0.9)'; ctx.shadowBlur=12; ctx.shadowOffsetY=4;
-          ctx.fillStyle = '#ffffff';
+          ctx.fillStyle = effSub();
           ctx.fillText(nm, blockX+118, bcy-34);
           var rfsS = fitFont(res,'Anton, "Hind Siliguri", sans-serif',40,blockW-170);
           ctx.font = rfsS + 'px Anton, "Hind Siliguri", sans-serif';
           try{ ctx.letterSpacing = isBangla(res) ? '0px' : '2px'; }catch(e){}
-          ctx.fillStyle = '#ffd968';
+          ctx.fillStyle = effAccent(t);
           ctx.fillText(res, blockX+118, bcy+34);
         } else {
           var nfs = fitFont(nm,'Anton, "Hind Siliguri", sans-serif',46,blockW*0.40);
           ctx.font = nfs + 'px Anton, "Hind Siliguri", sans-serif';
           try{ ctx.letterSpacing = isBangla(nm) ? '0px' : '2px'; }catch(e){}
           ctx.shadowColor='rgba(0,0,0,0.9)'; ctx.shadowBlur=12; ctx.shadowOffsetY=4;
-          ctx.fillStyle = '#ffffff';
+          ctx.fillStyle = effSub();
           ctx.fillText(nm, blockX+118, bcy+2);
           var rfs = fitFont(res,'Anton, "Hind Siliguri", sans-serif',40,blockW*0.46);
           ctx.font = rfs + 'px Anton, "Hind Siliguri", sans-serif';
           try{ ctx.letterSpacing = isBangla(res) ? '0px' : '2px'; }catch(e){}
           ctx.textAlign = 'right';
-          ctx.fillStyle = '#ffd968';
+          ctx.fillStyle = effAccent(t);
           ctx.fillText(res, blockX+blockW-40, bcy+2);
         }
         ctx.shadowBlur=0; ctx.shadowOffsetY=0;
@@ -1380,23 +1641,23 @@ function draw(){
         ctx.font = tfs + 'px Anton, "Hind Siliguri", sans-serif';
         try{ ctx.letterSpacing = isBangla(tot) ? '0px' : '3px'; }catch(e){}
         ctx.shadowColor='rgba(0,0,0,0.95)'; ctx.shadowBlur=16; ctx.shadowOffsetY=5;
-        ctx.fillStyle = '#ffffff';
+        ctx.fillStyle = effSub();
         ctx.fillText(tot, W/2, ty);
         ctx.shadowBlur=0; ctx.shadowOffsetY=0;
         try{ ctx.letterSpacing = '0px'; }catch(e){}
         var totW = ctx.measureText(tot).width + (isBangla(tot) ? 0 : tot.length*3);
-        ctx.fillStyle = '#f5c542';
+        ctx.fillStyle = iconColor();
         starPath(W/2-totW/2-52, ty, 17); ctx.fill();
         starPath(W/2+totW/2+52, ty, 17); ctx.fill();
       }
     } else { /* congrats achievement card */
-      panelBox(blockX,blockY,blockW,cellH,t.cardTint,true);
+      panelBox(blockX,blockY,blockW,cellH,effCardTint(t),true);
       var bcx2 = blockX + 84, bcy2 = blockY + cellH/2;
       var bg5 = ctx.createRadialGradient(bcx2-14,bcy2-18,8,bcx2,bcy2,58);
-      bg5.addColorStop(0,'#fff6c9'); bg5.addColorStop(0.55,'#f5c542'); bg5.addColorStop(1,'#a87408');
+      bg5.addColorStop(0,gradColor(0)); bg5.addColorStop(0.55,gradColor(2)); bg5.addColorStop(1,gradColor(5));
       ctx.beginPath(); ctx.arc(bcx2,bcy2,56,0,Math.PI*2);
       ctx.fillStyle = bg5; ctx.fill();
-      ctx.strokeStyle='rgba(92,58,0,0.9)'; ctx.lineWidth=3; ctx.stroke();
+      ctx.strokeStyle=rgbaHex(headlineStroke(),0.9); ctx.lineWidth=3; ctx.stroke();
       drawIcon('trophy', bcx2, bcy2, 74, '#4a2c00');
 
       var ach = String(p.achievement||'').toUpperCase();
@@ -1417,14 +1678,14 @@ function draw(){
       }
       try{ ctx.letterSpacing = '5px'; }catch(e){}
       ctx.font = '700 24px Cinzel, "Hind Siliguri", serif';
-      ctx.fillStyle = t.accent;
+      ctx.fillStyle = effAccent(t);
       var achCx = blockX + 168 + achMaxW/2;
       ctx.fillText('ACHIEVEMENT', achCx, blockY + 36);
       try{ ctx.letterSpacing = '0px'; }catch(e){}
       ctx.font = afs + 'px Anton, "Hind Siliguri", sans-serif';
       try{ ctx.letterSpacing = isBangla(ach) ? '0px' : '2px'; }catch(e){}
       ctx.shadowColor='rgba(0,0,0,0.9)'; ctx.shadowBlur=12; ctx.shadowOffsetY=4;
-      ctx.fillStyle = '#fff3cf';
+      ctx.fillStyle = effSub();
       var lineH = afs*1.18;
       var startY = blockY + cellH/2 + 22 - (achLines.length-1)*lineH/2;
       achLines.slice(0,2).forEach(function(ln, li){
@@ -1433,19 +1694,22 @@ function draw(){
       ctx.shadowBlur=0; ctx.shadowOffsetY=0;
       try{ ctx.letterSpacing = '0px'; }catch(e){}
     }
+    ctx.restore();
   }
 
   /* ribbon */
   var rib = (p.ribbon||'').toUpperCase();
+  ctx.save(); translateOff('ribbon');
   if (rib){
     var rs = fitFont(rib,'Anton, "Hind Siliguri", sans-serif',story?44:50,Math.min(1060,W*0.68));
     ctx.font = rs + 'px Anton, "Hind Siliguri", sans-serif';
     try{ ctx.letterSpacing = isBangla(rib) ? '0px' : '2px'; }catch(e){}
     var rw = Math.min(W*0.72, ctx.measureText(rib).width + 190);
     var rx = (W-rw)/2;
+    hitBoxes.ribbon = {x:rx-104, y:ry-14, w:rw+208, h:rh+28};
     ctx.save();
     ctx.shadowColor='rgba(0,0,0,0.75)'; ctx.shadowBlur=26; ctx.shadowOffsetY=12;
-    ctx.fillStyle = '#8a5a06';
+    ctx.fillStyle = themeDef().ribbonDark;
     [-1,1].forEach(function(s){
       var ex = s<0 ? rx : rx+rw;
       ctx.beginPath();
@@ -1457,8 +1721,9 @@ function draw(){
       ctx.closePath(); ctx.fill();
     });
     var rg = ctx.createLinearGradient(0,ry,0,ry+rh);
-    rg.addColorStop(0,'#ffeeb0'); rg.addColorStop(0.35,'#f7cd55');
-    rg.addColorStop(0.75,'#d99a16'); rg.addColorStop(1,'#a87408');
+    var ribStops = themeDef().ribbon;
+    rg.addColorStop(0,ribStops[0]); rg.addColorStop(0.35,ribStops[1]);
+    rg.addColorStop(0.75,ribStops[2]); rg.addColorStop(1,ribStops[3]);
     ctx.fillStyle = rg;
     ctx.beginPath();
     ctx.moveTo(rx,ry+8);
@@ -1467,20 +1732,22 @@ function draw(){
     ctx.quadraticCurveTo(W/2,ry+rh+16,rx,ry+rh-8);
     ctx.closePath(); ctx.fill();
     ctx.restore();
-    ctx.strokeStyle='rgba(92,58,0,0.85)'; ctx.lineWidth=2.5;
+    ctx.strokeStyle=rgbaHex(headlineStroke(),0.85); ctx.lineWidth=2.5;
     ctx.beginPath();
     ctx.moveTo(rx,ry+8);
     ctx.quadraticCurveTo(W/2,ry-16,rx+rw,ry+8);
     ctx.lineTo(rx+rw,ry+rh-8);
     ctx.quadraticCurveTo(W/2,ry+rh+16,rx,ry+rh-8);
     ctx.closePath(); ctx.stroke();
-    ctx.fillStyle = '#2a1a00';
+    ctx.fillStyle = themeDef().ribbonText;
     ctx.fillText(rib, W/2, ry+rh/2+2);
     try{ ctx.letterSpacing = '0px'; }catch(e){}
-    ctx.fillStyle = '#5c3a00';
+    ctx.fillStyle = themeDef().ribbonText;
     starPath(rx+50, ry+rh/2, 15); ctx.fill();
     starPath(rx+rw-50, ry+rh/2, 15); ctx.fill();
   }
+  ctx.restore();
+  if (moveMode && !forExport) drawMoveGuides();
 }
 
 /* ---------- UI: template dropdown ---------- */
@@ -1600,6 +1867,7 @@ function select(id){
   ensureImage(TYPES[id].bg);
   templateSelect.value = id;
   document.getElementById('pickThumb').src = TYPES[id].bg;
+  
   document.getElementById('pickDesc').textContent = TYPES[id].name + ' — ' + TYPES[id].desc;
   syncBanglaHeadline(id);
   buildForm();
@@ -1608,14 +1876,17 @@ function select(id){
 }
 
 document.getElementById('download').onclick = function(){
-  draw();
-  canvas.toBlob(function(blob){
-    var a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = 'poster-' + current + '-' + sizeKey + '.png';
-    document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(function(){ URL.revokeObjectURL(a.href); }, 4000);
-  }, 'image/png');
+  loadCustomFont().then(function(){
+    draw(true);
+    canvas.toBlob(function(blob){
+      draw();
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'poster-' + current + '-' + sizeKey + '.png';
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function(){ URL.revokeObjectURL(a.href); }, 4000);
+    }, 'image/png');
+  });
 };
 
 var copyBtn = document.getElementById('copyCaption');
@@ -1639,6 +1910,225 @@ document.getElementById('shuffleCaption').onclick = function(){
   updateCaption();
 };
 
+/* ---------- customize UI wiring ---------- */
+var stageEl = document.getElementById('stage');
+var customizeToggle = document.getElementById('customizeToggle');
+var customizeBody = document.getElementById('customizeBody');
+customizeToggle.onclick = function(){
+  var open = customizeBody.hidden;
+  customizeBody.hidden = !open;
+  customizeToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+  document.getElementById('customizeChevron').textContent = open ? '▴' : '▾';
+};
+
+/* theme chips */
+var themeChipsEl = document.getElementById('themeChips');
+var headlineColorEl = document.getElementById('headlineColor');
+var subColorEl = document.getElementById('subColor');
+function syncThemeChips(){
+  Array.prototype.forEach.call(themeChipsEl.querySelectorAll('.themechip'), function(chip){
+    var active = chip.dataset.key === customThemeKey && !customHeadlineColor && !customSubColor;
+    chip.classList.toggle('active', active);
+    chip.setAttribute('aria-pressed', active ? 'true' : 'false');
+  });
+}
+function setTheme(key){
+  customThemeKey = key;
+  customHeadlineColor = null;
+  customSubColor = null;
+  headlineColorEl.value = THEMES[key].base;
+  subColorEl.value = THEMES[key].sub;
+  syncThemeChips();
+  draw();
+}
+THEME_ORDER.forEach(function(key){
+  var th = THEMES[key];
+  var b = document.createElement('button');
+  b.type = 'button';
+  b.className = 'themechip';
+  b.dataset.key = key;
+  b.setAttribute('aria-pressed', key === customThemeKey ? 'true' : 'false');
+  var dot = document.createElement('span');
+  dot.className = 'dot';
+  dot.style.background = 'linear-gradient(135deg,' + th.grad[0] + ',' + th.grad[2] + ' 55%,' + th.grad[5] + ')';
+  var lbl = document.createElement('span');
+  lbl.textContent = th.name + (key === 'gold-black' ? ' (Default)' : '');
+  b.appendChild(dot); b.appendChild(lbl);
+  b.onclick = function(){ setTheme(key); };
+  themeChipsEl.appendChild(b);
+});
+syncThemeChips();
+
+/* fancy font */
+var fontSelectEl = document.getElementById('fontSelect');
+fontSelectEl.addEventListener('change', function(){
+  customFontKey = fontSelectEl.value;
+  fontSelectEl.style.fontFamily = FONT_DEFS[customFontKey].family;
+  loadCustomFont();
+  draw();
+});
+
+/* text colors + swatches */
+headlineColorEl.addEventListener('input', function(){
+  customHeadlineColor = headlineColorEl.value;
+  syncThemeChips(); draw();
+});
+subColorEl.addEventListener('input', function(){
+  customSubColor = subColorEl.value;
+  syncThemeChips(); draw();
+});
+var SWATCH_COLORS = ['#f5c542','#ffffff','#ff7a5c','#7db4ff','#c99aff','#34d399','#f4a9b8','#111111'];
+function buildSwatches(elId, apply){
+  var el = document.getElementById(elId);
+  SWATCH_COLORS.forEach(function(c){
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'swatch';
+    b.style.background = c;
+    b.setAttribute('aria-label', 'Color ' + c);
+    b.onclick = function(){ apply(c); };
+    el.appendChild(b);
+  });
+}
+buildSwatches('headlineSwatches', function(c){
+  customHeadlineColor = c; headlineColorEl.value = c; syncThemeChips(); draw();
+});
+buildSwatches('subSwatches', function(c){
+  customSubColor = c; subColorEl.value = c; syncThemeChips(); draw();
+});
+
+/* custom background upload + drag-drop */
+var bgInputEl = document.getElementById('bgInput');
+var bgStatusEl = document.getElementById('bgStatus');
+var removeBgBtn = document.getElementById('removeBg');
+var BG_DEFAULT_STATUS = bgStatusEl.textContent;
+function setCustomBg(file){
+  if (!file) return;
+  if (file.type && file.type.indexOf('image/') !== 0){
+    bgStatusEl.textContent = '⚠️ Eta image file na — ekta pic (JPG/PNG) choose koro.';
+    return;
+  }
+  var url = URL.createObjectURL(file);
+  var img = new Image();
+  img.onload = function(){
+    if (customBgUrl) URL.revokeObjectURL(customBgUrl);
+    customBgImg = img;
+    customBgUrl = url;
+    removeBgBtn.hidden = false;
+    bgStatusEl.textContent = '✅ Nijer background boshe gese: ' + (file.name || 'uploaded pic') +
+      ' — lekha gula ekhon ei pic er upore. Sob size ei kaj korbe.';
+    draw();
+  };
+  img.onerror = function(){
+    URL.revokeObjectURL(url);
+    bgStatusEl.textContent = '⚠️ Pic ta load holo na — onno ekta image try koro.';
+  };
+  img.src = url;
+}
+function clearCustomBg(){
+  customBgImg = null;
+  if (customBgUrl) URL.revokeObjectURL(customBgUrl);
+  customBgUrl = null;
+  bgInputEl.value = '';
+  removeBgBtn.hidden = true;
+  bgStatusEl.textContent = BG_DEFAULT_STATUS;
+  draw();
+}
+bgInputEl.addEventListener('change', function(){
+  if (bgInputEl.files && bgInputEl.files[0]) setCustomBg(bgInputEl.files[0]);
+});
+removeBgBtn.onclick = clearCustomBg;
+var dropHintEl = document.getElementById('dropHint');
+var bgDropEl = document.getElementById('bgDrop');
+function wireDrop(el, showHint){
+  el.addEventListener('dragover', function(e){
+    e.preventDefault();
+    el.classList.add('dragover');
+    if (showHint) dropHintEl.hidden = false;
+  });
+  el.addEventListener('dragleave', function(){
+    el.classList.remove('dragover');
+    if (showHint) dropHintEl.hidden = true;
+  });
+  el.addEventListener('drop', function(e){
+    e.preventDefault();
+    el.classList.remove('dragover');
+    if (showHint) dropHintEl.hidden = true;
+    var f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+    if (f) setCustomBg(f);
+  });
+}
+wireDrop(stageEl, true);
+wireDrop(bgDropEl, false);
+
+/* move text mode + drag on preview */
+var moveToggleBtn = document.getElementById('moveToggle');
+var moveHintEl = document.getElementById('moveHint');
+function setMoveMode(on){
+  moveMode = on;
+  moveToggleBtn.classList.toggle('active', on);
+  moveToggleBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+  moveToggleBtn.textContent = on ? '✋ Move Text: ON' : '✋ Move Text: OFF';
+  moveHintEl.hidden = !on;
+  stageEl.classList.toggle('move', on);
+  draw();
+}
+moveToggleBtn.onclick = function(){ setMoveMode(!moveMode); };
+document.getElementById('resetPos').onclick = function(){
+  textOffsets = {headline:{x:0,y:0}, stats:{x:0,y:0}, ribbon:{x:0,y:0}};
+  draw();
+};
+var dragState = null;
+function canvasPos(e){
+  var r = canvas.getBoundingClientRect();
+  return {x:(e.clientX-r.left)*W/r.width, y:(e.clientY-r.top)*H/r.height};
+}
+function hitBlock(pos){
+  var order = ['ribbon','stats','headline'];
+  for (var i=0;i<order.length;i++){
+    var key = order[i], b = hitBoxes[key];
+    if (!b) continue;
+    var o = offPx(key), pad = 26;
+    if (pos.x >= b.x+o.x-pad && pos.x <= b.x+o.x+b.w+pad &&
+        pos.y >= b.y+o.y-pad && pos.y <= b.y+o.y+b.h+pad) return key;
+  }
+  return null;
+}
+canvas.addEventListener('pointerdown', function(e){
+  if (!moveMode) return;
+  var pos = canvasPos(e);
+  var key = hitBlock(pos);
+  if (!key) return;
+  e.preventDefault();
+  dragState = {key:key, startX:pos.x, startY:pos.y,
+    origX:textOffsets[key].x, origY:textOffsets[key].y};
+  try{ canvas.setPointerCapture(e.pointerId); }catch(err){}
+});
+canvas.addEventListener('pointermove', function(e){
+  if (!dragState) return;
+  e.preventDefault();
+  var pos = canvasPos(e);
+  var nx = dragState.origX + (pos.x-dragState.startX)/W;
+  var ny = dragState.origY + (pos.y-dragState.startY)/H;
+  textOffsets[dragState.key].x = Math.max(-0.45, Math.min(0.45, nx));
+  textOffsets[dragState.key].y = Math.max(-0.45, Math.min(0.45, ny));
+  draw();
+});
+function endDrag(){ dragState = null; }
+canvas.addEventListener('pointerup', endDrag);
+canvas.addEventListener('pointercancel', endDrag);
+
+/* reset all customization */
+document.getElementById('resetCustom').onclick = function(){
+  clearCustomBg();
+  customFontKey = 'bebas';
+  fontSelectEl.value = 'bebas';
+  fontSelectEl.style.fontFamily = '';
+  textOffsets = {headline:{x:0,y:0}, stats:{x:0,y:0}, ribbon:{x:0,y:0}};
+  if (moveMode) setMoveMode(false);
+  setTheme('gold-black');
+};
+
 document.getElementById('pickDesc').textContent =
   TYPES[current].name + ' — ' + TYPES[current].desc;
 buildForm();
@@ -1647,6 +2137,10 @@ updateCaption();
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(draw);
 if (document.fonts && document.fonts.load){
   document.fonts.load('700 100px "Hind Siliguri"', 'আমরা চ্যাম্পিয়ন').then(draw);
+  Object.keys(FONT_DEFS).forEach(function(k){
+    var f = FONT_DEFS[k];
+    document.fonts.load((f.weight||'400') + ' 100px ' + f.family.split(',')[0]).then(draw);
+  });
 }
 </script>
 </body>
