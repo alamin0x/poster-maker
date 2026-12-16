@@ -3,6 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#070b1f">
+<meta name="description" content="Premium Clash of Clans clan posters in one tap — 16 templates, 3 sizes, Bangla headline, free PNG download.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Poster Maker">
+
 <title>CoC Poster Maker — Free Clan Poster Banaw</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -237,14 +248,69 @@
   #moveToggle.active{border-color:var(--gold); color:#2a1a00; background:linear-gradient(180deg,#ffe27a,#f5c542 45%,#c98a12);}
   #resetCustom{margin-top:18px; width:100%;}
   @media(max-width:640px){ #removeBg{margin:8px 0 0;} .movebtns>*{flex:1 1 140px;} }
+
+  /* ===== Premium clean refresh 2026-12-17 (UI only) ===== */
+  :root{--bg:#070b1f; --panel:rgba(18,24,48,.72); --panel2:rgba(10,15,34,.85); --line:rgba(212,166,74,.22); --text:#f6f1e3; --muted:#a9b4d0; --gold:#f0c75e;}
+  html{overflow-x:hidden;}
+  body{background:radial-gradient(900px 480px at 50% -120px, rgba(240,199,94,.14), transparent 65%), radial-gradient(700px 500px at 110% 30%, rgba(43,74,160,.18), transparent 60%), linear-gradient(180deg,#0a1028,#070b1f 40%,#05081a); overflow-x:hidden;}
+  .wrap{max-width:1280px; padding:20px 16px calc(32px + env(safe-area-inset-bottom,0px));}
+  .hero{padding:30px 18px 24px; margin-bottom:14px; border:1px solid rgba(212,166,74,.35); border-radius:26px;
+    background:linear-gradient(180deg,rgba(240,199,94,.10),rgba(240,199,94,0) 55%), rgba(13,19,42,.78);
+    -webkit-backdrop-filter:blur(14px); backdrop-filter:blur(14px);
+    box-shadow:0 24px 60px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,240,190,.18);}
+  .hero .applogo{width:84px; height:84px; border-radius:22px; display:block; margin:0 auto 14px;
+    box-shadow:0 14px 34px rgba(0,0,0,.55), 0 0 0 1px rgba(212,166,74,.45), 0 0 26px rgba(240,199,94,.25);}
+  .hero h1{font-size:clamp(28px,5.4vw,48px);}
+  .hero .tagline{max-width:560px; font-size:clamp(13.5px,2.2vw,16.5px); color:#d9deef;}
+  .hero .badges{gap:7px; margin-top:14px;}
+  .hero .badges span{background:rgba(240,199,94,.07); border-color:rgba(212,166,74,.3); padding:6px 12px; font-size:11.5px;}
+  .installbtn{display:inline-flex; align-items:center; gap:9px; margin-top:18px; min-height:52px; padding:0 26px; border:0; border-radius:999px; cursor:pointer;
+    background:linear-gradient(180deg,#ffe9a8,#f0c75e 45%,#c98a12); color:#2a1a00; font:800 16px Inter,sans-serif;
+    box-shadow:0 12px 30px rgba(240,199,94,.35), inset 0 1px 0 rgba(255,255,255,.6); transition:transform .12s ease, box-shadow .18s ease;}
+  .installbtn:hover{box-shadow:0 14px 36px rgba(240,199,94,.45), inset 0 1px 0 rgba(255,255,255,.6);}
+  .installbtn:active{transform:translateY(1px);}
+  .installbtn[hidden]{display:none;}
+  .installhint{color:var(--muted); font-size:12.5px; margin-top:9px; line-height:1.5;}
+  .installhint[hidden]{display:none;}
+  .steps{gap:10px; margin-bottom:14px;}
+  .step{border-radius:20px; padding:15px; background:var(--panel); -webkit-backdrop-filter:blur(12px); backdrop-filter:blur(12px); box-shadow:inset 0 1px 0 rgba(255,255,255,.05);}
+  .step .num{width:36px; height:36px; font-size:16px;}
+  .picker{border-radius:22px; padding:14px; margin-bottom:14px; background:var(--panel); -webkit-backdrop-filter:blur(12px); backdrop-filter:blur(12px); box-shadow:0 18px 44px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.05);}
+  .pickmain img{border-radius:14px; border-color:rgba(212,166,74,.3);}
+  .banglabtn{border-radius:18px; border-width:1.5px;}
+  .layout{gap:14px;}
+  .panel{border-radius:22px; padding:20px; background:var(--panel); -webkit-backdrop-filter:blur(12px); backdrop-filter:blur(12px); box-shadow:0 18px 44px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.05);}
+  .field input,.field textarea,.captionbox textarea,.captag input{border-radius:14px; background:rgba(6,10,26,.75);}
+  .field input:focus,.field textarea:focus,.captionbox textarea:focus,.captag input:focus{outline:2px solid rgba(240,199,94,.8);}
+  .sizebtn{border-radius:16px; border-width:1.5px; background:var(--panel);}
+  .stage{border-radius:22px; border-color:rgba(212,166,74,.3); box-shadow:0 24px 60px rgba(0,0,0,.55);}
+  .customize{border-radius:22px; background:var(--panel); -webkit-backdrop-filter:blur(12px); backdrop-filter:blur(12px);}
+  #customizeToggle{background:linear-gradient(180deg,rgba(240,199,94,.09),rgba(240,199,94,0));}
+  .download{border-radius:16px; min-height:58px; font-size:18px; box-shadow:0 14px 34px rgba(240,199,94,.32), inset 0 1px 0 rgba(255,255,255,.55);}
+  .copybtn,.uploadbtn{border-radius:14px;}
+  .ghostbtn,.shufflebtn,#moveToggle{border-radius:14px; border-width:1.5px;}
+  .footer{border-top-color:rgba(212,166,74,.18);}
+  @media(max-width:640px){
+    .wrap{padding:14px 12px calc(26px + env(safe-area-inset-bottom,0px));}
+    .hero{padding:24px 14px 20px; border-radius:22px;}
+    .hero .applogo{width:72px; height:72px; border-radius:19px;}
+    .steps{grid-template-columns:1fr 1fr 1fr; gap:8px;}
+    .step{flex-direction:column; gap:8px; padding:12px 10px; text-align:left;}
+    .step h3{font-size:13px;} .step p{font-size:11.5px; line-height:1.45;}
+    .panel{padding:16px;}
+    .installbtn{width:100%; justify-content:center;}
+  }
 </style>
 </head>
 <body>
 <div class="wrap">
   <header class="hero">
+    <img class="applogo" src="icon-192.png" alt="Poster Maker logo" width="84" height="84">
     <h1>⚔️ CoC POSTER MAKER</h1>
     <p class="tagline">Tomar clan er jonno premium poster banaw 1 minute e — template choose koro, number bosaw, download kore soja Facebook e post koro. Kono design skill lagbe na!</p>
     <div class="badges"><span>🏆 16 TA TEMPLATE</span><span>📐 3 TA SIZE</span><span>🇧🇩 BANGLA HEADLINE</span><span>🎨 CUSTOMIZE OPTION</span><span>⬇ FREE PNG DOWNLOAD</span></div>
+    <button class="installbtn" id="installApp" type="button" hidden>📲 Install App</button>
+    <p class="installhint" id="installHint" hidden>Phone e app hisebe install kore rakho — pore ek tap ei khulbe, update nijei ashbe.</p>
   </header>
   <section class="steps" aria-label="Kemne use korba">
     <div class="step"><div class="num">1</div><div><h3>Template select koro</h3><p>Nicher dropdown theke poster type choose koro — CWL, War, Recruitment, aro onek.</p></div></div>
@@ -2490,6 +2556,23 @@ if (document.fonts && document.fonts.load){
     document.fonts.load((f.weight||'400') + ' 100px ' + f.family.split(',')[0]).then(draw);
   });
 }
+</script>
+
+<script>
+(function(){
+  var btn=document.getElementById('installApp'), hint=document.getElementById('installHint'), deferred=null;
+  var standalone=window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;
+  function show(){ if(!standalone){ btn.hidden=false; hint.hidden=false; } }
+  window.addEventListener('beforeinstallprompt',function(e){ e.preventDefault(); deferred=e; show(); });
+  btn.addEventListener('click',function(){
+    if(deferred){ deferred.prompt(); deferred.userChoice.then(function(){ deferred=null; }); }
+    else if(/iphone|ipad|ipod/i.test(navigator.userAgent)){ hint.textContent='iPhone e: Safari share button → "Add to Home Screen" chap daw.'; }
+    else { hint.textContent='Browser menu (⋮) theke "Install app" / "Add to Home screen" choose koro.'; }
+  });
+  window.addEventListener('appinstalled',function(){ btn.hidden=true; hint.hidden=true; deferred=null; });
+  if(/iphone|ipad|ipod/i.test(navigator.userAgent)) show();
+  if('serviceWorker' in navigator){ window.addEventListener('load',function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); }); }
+})();
 </script>
 </body>
 </html>
