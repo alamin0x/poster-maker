@@ -1605,7 +1605,7 @@ function draw(forExport){
     var head = (p.headline||'').toUpperCase();
     var hs = fitFont(head,headlineFamily(p.headline),headBase*headlineScale(p.headline),
       W*0.88,headlineWeight(p.headline),headlineSpacing(p.headline));
-    var subSpace = (p.sub ? (p.kind==='congrats' ? 118 : 84) : 0) + (p.sub2 ? 64 : 0);
+    var subSpace = (p.sub ? (p.kind==='congrats' ? 118 : (p.kind==='offer' ? 118 : 84)) : 0) + (p.sub2 ? 64 : 0);
     var hy = blockY - subSpace - hs*0.5 - 30;
     hy = Math.max(hy, topY + hs*0.5 + 64);
     hitBoxes.headline = {x:W*0.06, y:hy-hs*0.55, w:W*0.88, h:hs+subSpace+46};
