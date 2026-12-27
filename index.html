@@ -4,6 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>CoC Poster Maker — Free Clan Poster Banaw</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0b0a12">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Poster Maker">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Bebas+Neue&family=Bangers&family=Cinzel:wght@600;700;800&family=Hind+Siliguri:wght@600;700&family=Inter:wght@400;500;600;700&family=Orbitron:wght@700;800&family=Pacifico&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet">
@@ -26,6 +33,12 @@
   .hero .badges{display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin-top:16px;}
   .hero .badges span{border:1px solid #4a3a10; background:rgba(245,197,66,.08); color:var(--gold);
     font-size:12px; font-weight:700; letter-spacing:.05em; padding:7px 13px; border-radius:999px;}
+  .hero .badges button{border:1px solid var(--gold); background:linear-gradient(180deg,#ffe27a,#f5c542); color:#241a02;
+    font-size:12px; font-weight:800; letter-spacing:.05em; padding:7px 15px; border-radius:999px; cursor:pointer;
+    box-shadow:0 4px 14px rgba(245,197,66,.35);}
+  .hero .badges button:active{transform:scale(.97);}
+  .ios-hint{margin-top:12px; font-size:13px; color:var(--muted);}
+  .ios-hint b{color:var(--gold);}
   .steps{display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:12px; margin-bottom:16px;}
   .step{background:var(--panel); border:1px solid var(--line); border-radius:16px; padding:16px; display:flex; gap:13px; align-items:flex-start;}
   .step .num{flex:0 0 auto; width:40px; height:40px; border-radius:50%; display:flex; align-items:center; justify-content:center;
@@ -244,7 +257,8 @@
   <header class="hero">
     <h1>⚔️ CoC POSTER MAKER</h1>
     <p class="tagline">Tomar clan er jonno premium poster banaw 1 minute e — template choose koro, number bosaw, download kore soja Facebook e post koro. Kono design skill lagbe na!</p>
-    <div class="badges"><span>🏆 17 TA TEMPLATE</span><span>📐 3 TA SIZE</span><span>🇧🇩 BANGLA HEADLINE</span><span>🎨 CUSTOMIZE OPTION</span><span>⬇ FREE PNG DOWNLOAD</span></div>
+    <div class="badges"><span>🏆 17 TA TEMPLATE</span><span>📐 3 TA SIZE</span><span>🇧🇩 BANGLA HEADLINE</span><span>🎨 CUSTOMIZE OPTION</span><span>⬇ FREE PNG DOWNLOAD</span><button id="installBtn" type="button" hidden>📲 INSTALL APP</button></div>
+    <p class="ios-hint" id="iosHint" hidden>iPhone e app banate: <b>Share</b> button → <b>Add to Home Screen</b></p>
   </header>
   <section class="steps" aria-label="Kemne use korba">
     <div class="step"><div class="num">1</div><div><h3>Template select koro</h3><p>Nicher dropdown theke poster type choose koro — CWL, War, Recruitment, aro onek.</p></div></div>
@@ -2556,6 +2570,40 @@ if (document.fonts && document.fonts.load){
     document.fonts.load((f.weight||'400') + ' 100px ' + f.family.split(',')[0]).then(draw);
   });
 }
+</script>
+<script>
+(function(){
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function(){
+      navigator.serviceWorker.register('sw.js').catch(function(){});
+    });
+  }
+  var btn = document.getElementById('installBtn');
+  var hint = document.getElementById('iosHint');
+  var standalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+  if (standalone) return;
+  var deferred = null;
+  window.addEventListener('beforeinstallprompt', function(e){
+    e.preventDefault();
+    deferred = e;
+    if (btn) btn.hidden = false;
+  });
+  if (btn) btn.addEventListener('click', function(){
+    if (!deferred) return;
+    deferred.prompt();
+    deferred.userChoice.then(function(){
+      deferred = null;
+      btn.hidden = true;
+    });
+  });
+  window.addEventListener('appinstalled', function(){
+    deferred = null;
+    if (btn) btn.hidden = true;
+    if (hint) hint.hidden = true;
+  });
+  var isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  if (isIOS && hint) hint.hidden = false;
+})();
 </script>
 </body>
 </html>
