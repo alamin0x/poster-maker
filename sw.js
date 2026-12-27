@@ -1,6 +1,6 @@
 // CoC Poster Maker service worker — network-first page (always fresh),
 // cache fallback so the installed app still opens offline.
-const CACHE = 'poster-maker-v1';
+const CACHE = 'poster-maker-v2';
 const CORE = ['./manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png', './favicon-32.png'];
 
 self.addEventListener('install', (event) => {
